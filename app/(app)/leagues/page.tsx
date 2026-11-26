@@ -3,7 +3,7 @@ import { Medal } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { isPremium } from "@/lib/plans";
 import { getLeague } from "@/lib/fun/leagues";
-import { LeagueView } from "@/components/league-view";
+import { LeagueView, LeagueChip } from "@/components/league-view";
 import { PremiumGate } from "@/components/premium-gate";
 
 export const dynamic = "force-dynamic";
@@ -50,7 +50,7 @@ export default async function LeaguesPage() {
             clears, quests and sandbox trades — never from a purchase.
           </p>
         </div>
-        <div className="chip chip-violet"><Medal size={9} /> {league.tierLabel} · cohort {league.cohort + 1}</div>
+        <LeagueChip tierLabel={league.tierLabel} cohort={league.cohort} />
       </div>
 
       <LeagueView league={league} />

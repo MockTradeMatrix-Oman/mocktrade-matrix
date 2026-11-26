@@ -5,6 +5,7 @@ import { hashPassword, setSession } from "@/lib/auth";
 import { initials } from "@/lib/finance";
 import { mailConfigured, sendGuardianEmail } from "@/lib/mail";
 import { absoluteFromRequest, ageFromDob, createOrRefreshGuardianRequest, guardianPath } from "@/lib/guardian";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/rate-limit";
 
 const schema = z.object({
   name: z.string().min(2).max(60),
@@ -24,6 +25,9 @@ function ageFrom(dob?: string) {
 }
 
 export async function POST(req: Request) {
+  const limit = checkRateLimit("signup", req, 5, 60 * 60_000);
+  if (!limit.ok) return rateLimitedResponse(limit.retryAfter, "Too many sign-ups from this network. Try again later.");
+
   const body = await req.json().catch(() => null);
   const parsed = schema.safeParse(body);
   if (!parsed.success) {

@@ -98,8 +98,8 @@ const plansHi: Dict = {
   "No. It is a Completion Merit Certificate from MockTradeMatrix for finishing all eight modules and the final assessment. It is not a licensed financial qualification and does not imply SEBI, SEC or university accreditation.":
     "नहीं। यह सभी आठ मॉड्यूल और अंतिम मूल्यांकन पूरा करने पर MockTradeMatrix का पूर्णता मेरिट प्रमाणपत्र है। यह लाइसेंस प्राप्त वित्तीय योग्यता नहीं है और SEBI, SEC या किसी विश्वविद्यालय की मान्यता नहीं दर्शाता।",
   "How do the monthly expert sessions work?": "मासिक विशेषज्ञ सत्र कैसे काम करते हैं?",
-  "Premium members are invited first to a monthly group session with a guest practitioner. Sessions are scheduled by the MockTradeMatrix team. The first session is still being scheduled, so it is labelled Shipping next until a real speaker and date are confirmed.":
-    "प्रीमियम सदस्यों को अतिथि विशेषज्ञ के साथ मासिक समूह सत्र में पहले आमंत्रित किया जाता है। सत्र MockTradeMatrix टीम तय करती है। पहला सत्र अभी तय हो रहा है, इसलिए असली वक्ता और तारीख की पुष्टि तक इसे Shipping next कहा गया है।",
+  "Premium members are invited first to a monthly group session with a guest practitioner. Sessions are scheduled by the MockTradeMatrix team and appear here once a speaker and date are confirmed. Premium does not guarantee a one-to-one meeting.":
+    "प्रीमियम सदस्यों को अतिथि विशेषज्ञ के साथ मासिक समूह सत्र में पहले आमंत्रित किया जाता है। सत्र MockTradeMatrix टीम तय करती है और वक्ता व तारीख पक्की होने पर यहाँ दिखते हैं। Premium एक-से-एक बैठक की गारंटी नहीं देता।",
   "Can I pay with cash?": "क्या मैं नकद भुगतान कर सकता/सकती हूँ?",
   "Not in this build. No card payments, invoices or subscriptions are processed. If real billing is enabled later, prices, taxes, renewal and cancellation terms will be shown before any payment is requested.":
     "इस बिल्ड में नहीं। कोई कार्ड भुगतान, इनवॉइस या सदस्यता संसाधित नहीं होती। अगर बाद में असली बिलिंग चालू होती है, तो कोई भी भुगतान मांगने से पहले कीमत, कर, नवीनीकरण और रद्दीकरण की शर्तें दिखाई जाएँगी।",
@@ -162,8 +162,8 @@ const plansHi: Dict = {
   "The Completion Merit Certificate is issued by MockTradeMatrix after all eight modules are complete and the final assessment is passed. It is a merit award for this curriculum, not a licensed financial qualification and not an accreditation from SEBI, SEC, a university or any regulator.":
     "पूर्णता मेरिट प्रमाणपत्र MockTradeMatrix द्वारा सभी आठ मॉड्यूल पूरे होने और अंतिम मूल्यांकन पास होने पर जारी होता है। यह इस पाठ्यक्रम का मेरिट पुरस्कार है, लाइसेंस प्राप्त वित्तीय योग्यता नहीं और SEBI, SEC, किसी विश्वविद्यालय या नियामक की मान्यता नहीं।",
   "Expert sessions.": "विशेषज्ञ सत्र।",
-  "Premium includes an invitation to a monthly group session with a guest practitioner. Sessions are scheduled by the MockTradeMatrix team; the first session is still being scheduled and is labelled Shipping next. Premium does not guarantee a one-to-one meeting.":
-    "Premium में अतिथि विशेषज्ञ के साथ मासिक समूह सत्र का निमंत्रण शामिल है। सत्र MockTradeMatrix टीम तय करती है; पहला सत्र अभी तय हो रहा है और Shipping next कहा गया है। Premium एक-से-एक बैठक की गारंटी नहीं देता।",
+  "Premium includes an invitation to a monthly group session with a guest practitioner. Sessions are scheduled by the MockTradeMatrix team and appear in the app once a speaker and date are confirmed. Premium does not guarantee a one-to-one meeting.":
+    "Premium में अतिथि विशेषज्ञ के साथ मासिक समूह सत्र का निमंत्रण शामिल है। सत्र MockTradeMatrix टीम तय करती है और वक्ता व तारीख पक्की होने पर ऐप में दिखते हैं। Premium एक-से-एक बैठक की गारंटी नहीं देता।",
   "Refunds.": "रिफंड।",
   "Because no cash is collected in this build, there is nothing to refund. Credits spent on Premium are not redeemable for money. Any future paid plan will state its prices, taxes, refund, renewal and cancellation terms before checkout.":
     "इस बिल्ड में कोई नकद नहीं लिया जाता, इसलिए रिफंड के लिए कुछ नहीं है। Premium पर खर्च क्रेडिट पैसे में नहीं बदले जा सकते। भविष्य का कोई भी सशुल्क प्लान चेकआउट से पहले अपनी कीमत, कर, रिफंड, नवीनीकरण और रद्दीकरण शर्तें बताएगा।",
@@ -265,8 +265,8 @@ const plansTa: Dict = {
     "இல்லை. இது எட்டு தொகுதிகளையும் இறுதி மதிப்பீட்டையும் முடித்ததற்காக MockTradeMatrix வழங்கும் பூர்த்தி மெரிட் சான்றிதழ். இது உரிமம் பெற்ற நிதித் தகுதி அல்ல; SEBI, SEC அல்லது பல்கலைக்கழக அங்கீகாரம் அல்ல.",
   "How do the monthly expert sessions work?":
     "மாதாந்திர நிபுணர் அமர்வுகள் எப்படி வேலை செய்கின்றன?",
-  "Premium members are invited first to a monthly group session with a guest practitioner. Sessions are scheduled by the MockTradeMatrix team. The first session is still being scheduled, so it is labelled Shipping next until a real speaker and date are confirmed.":
-    "Premium உறுப்பினர்கள் விருந்தினர் நிபுணருடன் மாதாந்திர குழு அமர்வுக்கு முதலில் அழைக்கப்படுவார்கள். அமர்வுகளை MockTradeMatrix குழு திட்டமிடும். முதல் அமர்வு இன்னும் திட்டமிடப்படுகிறது, எனவே உண்மையான பேச்சாளரும் தேதியும் உறுதியாகும் வரை Shipping next எனக் குறிக்கப்பட்டுள்ளது.",
+  "Premium members are invited first to a monthly group session with a guest practitioner. Sessions are scheduled by the MockTradeMatrix team and appear here once a speaker and date are confirmed. Premium does not guarantee a one-to-one meeting.":
+    "Premium உறுப்பினர்கள் விருந்தினர் நிபுணருடன் மாதாந்திர குழு அமர்வுக்கு முதலில் அழைக்கப்படுவார்கள். அமர்வுகளை MockTradeMatrix குழு திட்டமிடும், மேலும் பேச்சாளரும் தேதியும் உறுதியானதும் இங்கே தோன்றும். Premium ஒருவருக்கு ஒருவர் சந்திப்புக்கு உத்தரவாதம் அளிக்காது.",
   "Can I pay with cash?": "பணத்தில் செலுத்தலாமா?",
   "Not in this build. No card payments, invoices or subscriptions are processed. If real billing is enabled later, prices, taxes, renewal and cancellation terms will be shown before any payment is requested.":
     "இந்த பில்டில் இல்லை. கார்டு பணம், விலைப்பட்டியல் அல்லது சந்தா எதுவும் செயல்படுத்தப்படவில்லை. பின்னர் உண்மையான பில்லிங் இயக்கப்பட்டால், பணம் கேட்கும் முன் விலைகள், வரிகள், புதுப்பிப்பு மற்றும் ரத்து விதிமுறைகள் காட்டப்படும்.",
@@ -329,8 +329,8 @@ const plansTa: Dict = {
   "The Completion Merit Certificate is issued by MockTradeMatrix after all eight modules are complete and the final assessment is passed. It is a merit award for this curriculum, not a licensed financial qualification and not an accreditation from SEBI, SEC, a university or any regulator.":
     "எட்டு தொகுதிகளும் முடிந்து இறுதி மதிப்பீட்டில் தேர்ச்சி பெற்ற பிறகு MockTradeMatrix பூர்த்தி மெரிட் சான்றிதழை வழங்கும். இது இந்த பாடத்திட்டத்திற்கான மெரிட் விருது; உரிமம் பெற்ற நிதித் தகுதி அல்ல; SEBI, SEC, பல்கலைக்கழகம் அல்லது எந்த ஒழுங்குமுறை அமைப்பின் அங்கீகாரமும் அல்ல.",
   "Expert sessions.": "நிபுணர் அமர்வுகள்.",
-  "Premium includes an invitation to a monthly group session with a guest practitioner. Sessions are scheduled by the MockTradeMatrix team; the first session is still being scheduled and is labelled Shipping next. Premium does not guarantee a one-to-one meeting.":
-    "Premium-ல் விருந்தினர் நிபுணருடன் மாதாந்திர குழு அமர்வுக்கான அழைப்பு அடங்கும். அமர்வுகளை MockTradeMatrix குழு திட்டமிடும்; முதல் அமர்வு இன்னும் திட்டமிடப்படுகிறது, Shipping next எனக் குறிக்கப்பட்டுள்ளது. Premium ஒருவருக்கு ஒருவர் சந்திப்புக்கு உத்தரவாதம் அளிக்காது.",
+  "Premium includes an invitation to a monthly group session with a guest practitioner. Sessions are scheduled by the MockTradeMatrix team and appear in the app once a speaker and date are confirmed. Premium does not guarantee a one-to-one meeting.":
+    "Premium-ல் விருந்தினர் நிபுணருடன் மாதாந்திர குழு அமர்வுக்கான அழைப்பு அடங்கும். அமர்வுகளை MockTradeMatrix குழு திட்டமிடும், மேலும் பேச்சாளரும் தேதியும் உறுதியானதும் ஆப்பில் தோன்றும். Premium ஒருவருக்கு ஒருவர் சந்திப்புக்கு உத்தரவாதம் அளிக்காது.",
   "Refunds.": "பணத்திருப்பம்.",
   "Because no cash is collected in this build, there is nothing to refund. Credits spent on Premium are not redeemable for money. Any future paid plan will state its prices, taxes, refund, renewal and cancellation terms before checkout.":
     "இந்த பில்டில் பணம் எதுவும் வசூலிக்கப்படாததால் திருப்பித் தர எதுவும் இல்லை. Premium-க்கு செலவிட்ட கிரெடிட்களை பணமாக மீட்க முடியாது. எதிர்கால கட்டணத் திட்டம் எதுவும் செக்அவுட்டுக்கு முன் அதன் விலைகள், வரிகள், பணத்திருப்பம், புதுப்பிப்பு மற்றும் ரத்து விதிமுறைகளைத் தெரிவிக்கும்.",
@@ -431,8 +431,8 @@ const plansAr: Dict = {
     "لا. هي شهادة تميّز من MockTradeMatrix لإكمال الوحدات الثماني والتقييم النهائي. ليست مؤهلًا ماليًا مرخّصًا ولا تعني اعتمادًا من SEBI أو SEC أو أي جامعة.",
   "How do the monthly expert sessions work?":
     "كيف تعمل جلسات الخبراء الشهرية؟",
-  "Premium members are invited first to a monthly group session with a guest practitioner. Sessions are scheduled by the MockTradeMatrix team. The first session is still being scheduled, so it is labelled Shipping next until a real speaker and date are confirmed.":
-    "يُدعى أعضاء Premium أولًا إلى جلسة جماعية شهرية مع ممارس ضيف. يحدّد فريق MockTradeMatrix مواعيد الجلسات. الجلسة الأولى قيد التحديد، لذا تحمل وسم Shipping next حتى تأكيد متحدث وتاريخ حقيقيين.",
+  "Premium members are invited first to a monthly group session with a guest practitioner. Sessions are scheduled by the MockTradeMatrix team and appear here once a speaker and date are confirmed. Premium does not guarantee a one-to-one meeting.":
+    "يُدعى أعضاء Premium أولًا إلى جلسة جماعية شهرية مع ممارس ضيف. يحدّد فريق MockTradeMatrix مواعيد الجلسات، وتظهر هنا بعد تأكيد المتحدث والتاريخ. لا يضمن Premium اجتماعًا فرديًا.",
   "Can I pay with cash?": "هل يمكنني الدفع نقدًا؟",
   "Not in this build. No card payments, invoices or subscriptions are processed. If real billing is enabled later, prices, taxes, renewal and cancellation terms will be shown before any payment is requested.":
     "ليس في هذا الإصدار. لا تُعالَج مدفوعات بطاقات أو فواتير أو اشتراكات. إذا فُعّل الدفع الحقيقي لاحقًا، ستُعرض الأسعار والضرائب وشروط التجديد والإلغاء قبل طلب أي دفعة.",
@@ -495,8 +495,8 @@ const plansAr: Dict = {
   "The Completion Merit Certificate is issued by MockTradeMatrix after all eight modules are complete and the final assessment is passed. It is a merit award for this curriculum, not a licensed financial qualification and not an accreditation from SEBI, SEC, a university or any regulator.":
     "تصدر MockTradeMatrix شهادة التميّز بعد إكمال الوحدات الثماني واجتياز التقييم النهائي. هي جائزة تميّز لهذا المنهج، وليست مؤهلًا ماليًا مرخّصًا ولا اعتمادًا من SEBI أو SEC أو جامعة أو أي جهة تنظيمية.",
   "Expert sessions.": "جلسات الخبراء.",
-  "Premium includes an invitation to a monthly group session with a guest practitioner. Sessions are scheduled by the MockTradeMatrix team; the first session is still being scheduled and is labelled Shipping next. Premium does not guarantee a one-to-one meeting.":
-    "يتضمن Premium دعوة إلى جلسة جماعية شهرية مع ممارس ضيف. يحدّد فريق MockTradeMatrix المواعيد؛ الجلسة الأولى قيد التحديد وتحمل وسم Shipping next. لا يضمن Premium اجتماعًا فرديًا.",
+  "Premium includes an invitation to a monthly group session with a guest practitioner. Sessions are scheduled by the MockTradeMatrix team and appear in the app once a speaker and date are confirmed. Premium does not guarantee a one-to-one meeting.":
+    "يتضمن Premium دعوة إلى جلسة جماعية شهرية مع ممارس ضيف. يحدّد فريق MockTradeMatrix المواعيد، وتظهر الجلسة في التطبيق بعد تأكيد المتحدث والتاريخ. لا يضمن Premium اجتماعًا فرديًا.",
   "Refunds.": "المبالغ المستردة.",
   "Because no cash is collected in this build, there is nothing to refund. Credits spent on Premium are not redeemable for money. Any future paid plan will state its prices, taxes, refund, renewal and cancellation terms before checkout.":
     "بما أنه لا يُحصَّل نقد في هذا الإصدار، لا يوجد ما يُرد. الرصيد المصروف على Premium غير قابل للاسترداد نقدًا. أي خطة مدفوعة مستقبلية ستعلن أسعارها وضرائبها وشروط الاسترداد والتجديد والإلغاء قبل الدفع.",

@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, Check, Flame, ListChecks, Snowflake, Sparkles, Target, Timer } from "lucide-react";
 import { Badge, Card, Progress, SectionHead } from "./ui";
+import { useLang } from "./language-provider";
 
 type Quest = {
   key: string;
@@ -24,6 +27,7 @@ export function DailyStrip({
   freezeUnused: number;
   streak: number;
 }) {
+  const { t } = useLang();
   const done = quests.filter((q) => q.claimed).length;
   return (
     <Card className="overflow-hidden">
@@ -34,9 +38,9 @@ export function DailyStrip({
         />
         <div className="flex items-center gap-2">
           {claimable > 0 ? (
-            <Badge tone="amber"><Sparkles size={9} /> {claimable} ready</Badge>
+            <Badge tone="amber"><Sparkles size={9} /> {t("{count} ready", { count: claimable })}</Badge>
           ) : (
-            <Badge tone="green"><Check size={9} /> {done}/3 claimed</Badge>
+            <Badge tone="green"><Check size={9} /> {t("{claimed}/3 claimed", { claimed: done })}</Badge>
           )}
           <Link href="/quests" className="btn btn-dark btn-sm">
             Open <ArrowRight size={12} />
@@ -61,7 +65,7 @@ export function DailyStrip({
                 {quest.claimed ? <Check size={12} /> : <Target size={12} />}
               </span>
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[11.5px] font-medium">{quest.title}</div>
+                <div className="truncate text-[11.5px] font-medium">{t(quest.title)}</div>
                 <div className="mt-1 flex items-center gap-2">
                   <Progress
                     value={pct}
@@ -73,7 +77,7 @@ export function DailyStrip({
               </div>
               <div className="hidden shrink-0 text-right text-[9.5px] text-muted sm:block">
                 <div className="text-[#ffd08d]">+{quest.xp} XP</div>
-                <div className="text-[#7fdcff]">+{quest.credits} cr</div>
+                <div className="text-[#7fdcff]">{t("+{credits} cr", { credits: quest.credits })}</div>
               </div>
             </div>
           );
@@ -81,8 +85,8 @@ export function DailyStrip({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] px-4 py-2.5 text-[9.5px] text-muted">
-        <span className="flex items-center gap-1.5"><Flame size={11} className="text-[#ffd08d]" /> {streak}-day streak</span>
-        <span className="flex items-center gap-1.5"><Snowflake size={11} className="text-[#7fdcff]" /> {freezeUnused} freeze{freezeUnused === 1 ? "" : "s"} held</span>
+        <span className="flex items-center gap-1.5"><Flame size={11} className="text-[#ffd08d]" /> {t("{count}-day streak", { count: streak })}</span>
+        <span className="flex items-center gap-1.5"><Snowflake size={11} className="text-[#7fdcff]" /> {freezeUnused === 1 ? t("{count} freeze held", { count: freezeUnused }) : t("{count} freezes held", { count: freezeUnused })}</span>
         <span className="flex items-center gap-1.5"><Timer size={11} /> Resets at local midnight</span>
       </div>
     </Card>

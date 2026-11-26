@@ -3,13 +3,21 @@ import { all, one } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { getAsset, getAssets, getActivePrediction, getPredictionStats } from "@/lib/data";
 import { getIntraday } from "@/lib/engine";
+import { getAssetNews, getRegime, researchStatus } from "@/lib/market-news";
 import { toLocal } from "@/lib/finance";
 import { AssetDetail } from "@/components/asset-detail";
 
 export const dynamic = "force-dynamic";
 
-export default async function AssetPage({ params }: { params: Promise<{ symbol: string }> }) {
+export default async function AssetPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ symbol: string }>;
+  searchParams: Promise<{ tab?: string }>;
+}) {
   const { symbol } = await params;
+  const { tab } = await searchParams;
   const user = await requireUser();
   const asset = getAsset(symbol.toUpperCase());
   if (!asset) notFound();
@@ -26,6 +34,9 @@ export default async function AssetPage({ params }: { params: Promise<{ symbol: 
 
   const prediction = getActivePrediction(asset.symbol);
   const accuracy = getPredictionStats().accuracy;
+  const regime = getRegime();
+  const news = getAssetNews(asset.symbol);
+  const researched = researchStatus(user.id).done.includes(asset.symbol);
 
   const related = getAssets(asset.class)
     .filter((a) => a.symbol !== asset.symbol)
@@ -73,6 +84,10 @@ export default async function AssetPage({ params }: { params: Promise<{ symbol: 
       } : null}
       accuracy={accuracy}
       related={related}
+      initialTab={tab === "news" ? "news" : "overview"}
+      news={news}
+      regime={regime}
+      researched={researched}
     />
   );
 }

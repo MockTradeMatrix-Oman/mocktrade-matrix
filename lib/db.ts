@@ -1,6 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
 import fs from "node:fs";
+import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import { FINAL_EXAM_BANK } from "./exam-bank";
 
@@ -743,11 +744,39 @@ function migrate(d: DatabaseSync) {
       credits INTEGER NOT NULL DEFAULT 0
     );
 
+    /* Simulated newsroom: one deterministic briefing per UTC day plus articles
+       generated from the live instrument universe. Nothing here is real-world
+       reporting — the copy is derived from the simulation's own data. */
+    CREATE TABLE IF NOT EXISTS news_items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      day_key TEXT NOT NULL,
+      scope TEXT NOT NULL,
+      symbol TEXT,
+      sector TEXT,
+      headline TEXT NOT NULL,
+      body TEXT NOT NULL,
+      sentiment REAL NOT NULL DEFAULT 0,
+      created_at INTEGER NOT NULL
+    );
+
+    /* Research checklist: which instruments a learner opened today. Small XP
+       is paid once per symbol per day, capped so it cannot be farmed. */
+    CREATE TABLE IF NOT EXISTS research_visits (
+      user_id INTEGER NOT NULL,
+      day_key TEXT NOT NULL,
+      symbol TEXT NOT NULL,
+      xp INTEGER NOT NULL DEFAULT 0,
+      opened_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, day_key, symbol)
+    );
+
     CREATE INDEX IF NOT EXISTS idx_quest_claims_user ON quest_claims(user_id, day_key);
     CREATE INDEX IF NOT EXISTS idx_freezes_user ON streak_freezes(user_id, used_day);
     CREATE INDEX IF NOT EXISTS idx_lightning_user ON lightning_runs(user_id, started_at DESC);
     CREATE INDEX IF NOT EXISTS idx_league_members_cohort ON league_members(week_key, tier, cohort);
     CREATE INDEX IF NOT EXISTS idx_boss_user ON boss_attempts(user_id, month_key, boss_key);
+    CREATE INDEX IF NOT EXISTS idx_news_day ON news_items(day_key, scope, symbol);
+    CREATE INDEX IF NOT EXISTS idx_research_user_day ON research_visits(user_id, day_key);
   `);
 
   // Lightweight, additive migrations for databases created by earlier builds.
@@ -774,6 +803,9 @@ function migrate(d: DatabaseSync) {
   const addedRole = ensureColumn(d, "users", "role", "TEXT NOT NULL DEFAULT 'user'");
   const addedVideo = ensureColumn(d, "modules", "video_url", "TEXT");
   ensureColumn(d, "modules", "is_published", "INTEGER NOT NULL DEFAULT 1");
+  // Ghost runs replay the learner's own best Lightning pace. Older rows have
+  // no timing data, so the client falls back to a linear pace for those.
+  ensureColumn(d, "lightning_runs", "answer_offsets", "TEXT");
 
   // Arena region is separate from the market region. Currency stays IN/US;
   // the quiz ladder is grouped by the learner's wider geographic region.
@@ -986,8 +1018,25 @@ function hash(str: string) {
    one-time cleanup of demo accounts created by earlier builds. */
 const DATA_VERSION = "4";
 
-export const ADMIN_EMAIL = "admin@mocktrade.app";
-export const ADMIN_PASSWORD = "admin@123";
+const DEV_ADMIN_EMAIL = "admin@mocktrade.app";
+const DEV_ADMIN_PASSWORD = "admin@123";
+const BUILDING = process.env.NEXT_PHASE === "phase-production-build";
+
+export const ADMIN_EMAIL = process.env.ADMIN_EMAIL?.trim().toLowerCase() || DEV_ADMIN_EMAIL;
+
+/**
+ * Never ship the known development password. In production without an explicit
+ * ADMIN_PASSWORD we generate an unguessable per-process value, which effectively
+ * disables admin sign-in until the operator sets the variable. During `next build`
+ * we keep the dev value so build workers do not churn the local database.
+ */
+const configuredAdminPassword = process.env.ADMIN_PASSWORD;
+export const ADMIN_PASSWORD =
+  configuredAdminPassword ||
+  (process.env.NODE_ENV === "production" && !BUILDING
+    ? crypto.randomBytes(24).toString("hex")
+    : DEV_ADMIN_PASSWORD);
+export const adminPasswordIsConfigured = Boolean(configuredAdminPassword);
 
 function seed(d: DatabaseSync) {
   // Fast path: once the database is populated there is nothing to write.
@@ -1050,10 +1099,14 @@ function ensureAdmin(d: DatabaseSync) {
     | undefined;
   if (existing) {
     if (existing.role !== "admin") d.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(existing.id);
-    if (!bcrypt.compareSync(ADMIN_PASSWORD, existing.password_hash)) {
+    if (!BUILDING && !bcrypt.compareSync(ADMIN_PASSWORD, existing.password_hash)) {
       d.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(bcrypt.hashSync(ADMIN_PASSWORD, 10), existing.id);
     }
     return;
+  }
+
+  if (process.env.NODE_ENV === "production" && !BUILDING && !adminPasswordIsConfigured) {
+    console.warn("  [admin] ADMIN_PASSWORD is not set; admin sign-in is disabled with a random temporary password.");
   }
 
   const ts = now();

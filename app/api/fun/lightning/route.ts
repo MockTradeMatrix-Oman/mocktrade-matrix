@@ -26,6 +26,7 @@ const schema = z.discriminatedUnion("action", [
       )
       .max(20),
     bestCombo: z.number().int().min(0).max(20).optional(),
+    offsets: z.array(z.number().min(0).max(60_000)).max(20).optional(),
   }),
 ]);
 
@@ -54,7 +55,8 @@ export async function POST(req: Request) {
       user.region,
       parsed.data.runId,
       parsed.data.answers,
-      parsed.data.bestCombo ?? 0
+      parsed.data.bestCombo ?? 0,
+      parsed.data.offsets
     );
     return NextResponse.json({ ok: true, ...result });
   } catch (error) {

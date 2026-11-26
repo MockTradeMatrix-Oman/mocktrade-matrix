@@ -14,3 +14,10 @@ data
 coverage
 .DS_Store
 Thumbs.db
+.tmp-*
+vocal-coach/
+mysafety/
+workers/
+investor-deck/
+MockTradeMatrix-Investor-Synopsis.html
+MockTradeMatrix-Investor-Synopsis.pdf

@@ -5,8 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle, ArrowRight, Award, BarChart3, Bell, Building2, CandlestickChart, CheckCircle2, ChevronRight, Crown, GraduationCap,
-  Info, LayoutDashboard, LineChart, ListChecks, LogOut, Medal, Menu, ScanFace, Settings2, ShieldCheck, ShoppingBag, Skull, Sparkles,
-  Swords, Trophy, Users, Video, Wallet, X, Zap,
+  Info, LayoutDashboard, LineChart, ListChecks, LogOut, Medal, Menu, Newspaper, ScanFace, Settings2, ShieldCheck, ShoppingBag, Skull,
+  Sparkles, Swords, Trophy, Users, Video, Wallet, X, Zap,
 } from "lucide-react";
 import { Avatar, Badge, cn, Progress } from "./ui";
 import { Wordmark, Logo } from "./logo";
@@ -31,6 +31,7 @@ const NAV_GROUPS = [
     items: [
       { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
       { href: "/markets", label: "Markets", icon: LineChart },
+      { href: "/news", label: "Newsroom", icon: Newspaper },
       { href: "/trade", label: "Trade terminal", icon: CandlestickChart },
       { href: "/portfolio", label: "Portfolio", icon: Wallet },
       { href: "/shop", label: "Capital shop", icon: ShoppingBag },
@@ -64,6 +65,7 @@ const NAV_GROUPS = [
 const TITLES: Record<string, { title: string; crumb: string }> = {
   "/dashboard": { title: "Overview", crumb: "Workspace" },
   "/markets": { title: "Markets", crumb: "Universe" },
+  "/news": { title: "Newsroom", crumb: "Daily briefing" },
   "/trade": { title: "Trade terminal", crumb: "Execution" },
   "/portfolio": { title: "Portfolio", crumb: "Positions" },
   "/shop": { title: "Capital shop", crumb: "Credits" },
@@ -369,8 +371,11 @@ export function Shell({
   return (
     <div className="min-h-screen bg-bg">
       {/* ambient */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[420px] opacity-70"
-        style={{ background: "radial-gradient(60% 100% at 50% -20%, rgba(47,227,160,.10), transparent 70%)" }} />
+      <div className="pointer-events-none fixed inset-0 z-0"
+        style={{
+          background:
+            "radial-gradient(52% 42% at 18% -8%, rgba(60,224,170,.16), transparent 70%), radial-gradient(48% 38% at 88% 2%, rgba(155,140,255,.18), transparent 72%), radial-gradient(60% 44% at 62% 108%, rgba(255,208,122,.10), transparent 74%)",
+        }} />
 
       {/* desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] border-r border-white/[0.055] bg-[#080b12]/85 backdrop-blur-xl lg:block">
@@ -508,14 +513,16 @@ export function Shell({
           {/* ticker */}
           <div className="flex h-[34px] items-center overflow-hidden border-t border-white/[0.04] bg-black/20">
             <span className="z-10 flex h-full shrink-0 items-center gap-1.5 border-r border-white/[0.06] bg-[#080b12] px-3 text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#2fe3a0] shadow-[0_0_8px_#2fe3a0]" /> Live tape
+              <span className="h-1.5 w-1.5 animate-live-pulse rounded-full bg-[#2fe3a0] text-[#2fe3a0]" /> Live tape
             </span>
             <div className="relative flex-1 overflow-hidden">
               <div className="ticker-track items-center gap-0">
                 {tickerItems.map((t, i) => (
                   <div key={`${t.s}-${i}`} className="flex shrink-0 items-center gap-2 border-r border-white/[0.04] px-3.5 text-[10.5px]">
                     <span className="font-semibold text-[#c9d2e2]">{t.s}</span>
-                    <span className="num text-muted">{fmtMoney(toLocal(t.p, region), region, true)}</span>
+                    <span key={t.p} className={cn("num rounded px-1", t.chg >= 0 ? "flash-up" : "flash-down")}>
+                      {fmtMoney(toLocal(t.p, region), region, true)}
+                    </span>
                     <span className={cn("num text-[9.5px] font-semibold", t.chg >= 0 ? "text-[#5beeb9]" : "text-[#ff8fa3]")}>
                       {t.chg >= 0 ? "+" : ""}{t.chg.toFixed(2)}%
                     </span>

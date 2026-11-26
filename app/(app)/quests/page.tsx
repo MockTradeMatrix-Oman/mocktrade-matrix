@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { getDailyQuests } from "@/lib/fun/quests";
 import { freezeStatus } from "@/lib/fun/streak-freeze";
 import { QuestBoard } from "@/components/quest-board";
+import { T } from "@/components/t";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ export default async function QuestsPage() {
             quiz, trade or arena match you actually completed — nothing is simulated for the quest board.
           </p>
         </div>
-        <div className="chip chip-amber"><Sparkles size={9} /> {daily.claimable} ready to claim</div>
+        <div className="chip chip-amber"><Sparkles size={9} /> <T k="{count} ready to claim" p={{ count: daily.claimable }} /></div>
       </div>
 
       <QuestBoard

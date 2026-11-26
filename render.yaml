@@ -1,19 +1,36 @@
 services:
   - type: web
-    name: mocktrade-matrix
+    name: mocktradematrix
     runtime: docker
     dockerfilePath: ./Dockerfile
-    plan: free
+    plan: starter
+    disk:
+      name: mocktradematrix-data
+      mountPath: /app/data
+      sizeGB: 1
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
-      - key: AUTH_SECRET
-        generateValue: true
       - key: NODE_ENV
         value: production
-      # Free instances have an ephemeral disk: the SQLite file is restored from
-      # and uploaded to object storage (see lib/backup.mjs). Set both in the
-      # Render dashboard; never commit them.
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "3000"
+      - key: APP_URL
+        value: https://mocktradematrix.onrender.com
+      - key: DATA_DIR
+        value: /app/data
+      - key: AUTH_SECRET
+        generateValue: true
+      # Set this in the Render dashboard before first login. The old
+      # admin@123 development password is no longer accepted in production.
+      - key: ADMIN_EMAIL
+        value: admin@mocktrade.app
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Optional off-site snapshots. The persistent disk is primary; these
+      # give an extra copy if the disk is ever replaced.
       - key: BACKUP_URL
         sync: false
       - key: BACKUP_TOKEN
@@ -22,11 +39,8 @@ services:
         sync: false
       - key: BACKUP_INTERVAL_MS
         value: "300000"
-      # Guardian consent email. Render free blocks SMTP ports, so set a Brevo
-      # API key (HTTPS, 300/day free). APP_URL makes the emailed link point at
-      # the public site.
-      - key: APP_URL
-        sync: false
+      # Guardian consent email over HTTPS. If absent, the app still shows a
+      # copyable consent link in the browser.
       - key: BREVO_API_KEY
         sync: false
       - key: MAIL_FROM

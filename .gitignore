@@ -19,3 +19,10 @@ Thumbs.db
 
 # Scratch files used during translation/deployment work
 .tmp-*
+
+# Local-only workspaces and generated one-off deliverables
+vocal-coach/
+mysafety/
+workers/
+MockTradeMatrix-Investor-Synopsis.html
+MockTradeMatrix-Investor-Synopsis.pdf

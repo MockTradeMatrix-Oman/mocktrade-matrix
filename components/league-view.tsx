@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Crown, Flame, Info, Medal, ShieldCheck, Sparkles, Timer, Trophy, TrendingDown, Zap } from "lucide-react";
 import { Avatar, Badge, Card, Progress, SectionHead, cn } from "./ui";
+import { useLang } from "./language-provider";
 
 type Member = { userId: number; name: string; avatar: string; xp: number; joinedAt: number };
 
@@ -25,6 +26,17 @@ export type LeagueData = {
 
 const TIERS = ["bronze", "silver", "gold", "diamond"];
 
+/** Header chip used by the server page; keeps the tier name translated. */
+export function LeagueChip({ tierLabel, cohort }: { tierLabel: string; cohort: number }) {
+  const { t } = useLang();
+  return (
+    <div className="chip chip-violet">
+      <Medal size={9} /> {t("{tier} league", { tier: t(tierLabel) })} · {t("Cohort {number}", { number: cohort + 1 })}
+    </div>
+  );
+}
+
+
 const TIER_TONE: Record<string, { color: string; border: string; bg: string }> = {
   bronze: { color: "#e0b07a", border: "rgba(224,176,122,.3)", bg: "rgba(224,176,122,.08)" },
   silver: { color: "#cfd8e6", border: "rgba(207,216,230,.28)", bg: "rgba(207,216,230,.07)" },
@@ -43,6 +55,7 @@ function countdown(ms: number) {
 }
 
 export function LeagueView({ league }: { league: LeagueData }) {
+  const { t } = useLang();
   const [remaining, setRemaining] = useState<number | null>(null);
   const tone = TIER_TONE[league.tier] ?? TIER_TONE.bronze;
 
@@ -74,15 +87,14 @@ export function LeagueView({ league }: { league: LeagueData }) {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone="violet"><Trophy size={9} /> Weekly XP league</Badge>
-                  <Badge tone="neutral">Cohort {league.cohort + 1}</Badge>
+                  <Badge tone="neutral">{t("Cohort {number}", { number: league.cohort + 1 })}</Badge>
                   <Badge tone="green"><ShieldCheck size={9} /> Real learners only</Badge>
                 </div>
                 <h1 className="mt-2 text-[24px] font-semibold leading-tight tracking-tight sm:text-[28px]">
-                  {league.tierLabel} league
+                  {t("{tier} league", { tier: t(league.tierLabel) })}
                 </h1>
                 <p className="mt-1 max-w-xl text-[11.5px] leading-relaxed text-muted">
-                  Week of {league.weekKey}. Weekly XP is counted from the moment you joined the cohort,
-                  so nobody starts with a hidden head start.
+                  {t("Week of {week}. Weekly XP is counted from the moment you joined the cohort, so nobody starts with a hidden head start.", { week: league.weekKey })}
                 </p>
               </div>
             </div>
@@ -127,7 +139,7 @@ export function LeagueView({ league }: { league: LeagueData }) {
         <Card className="overflow-hidden xl:col-span-2">
           <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] p-4">
             <SectionHead title="This week's cohort" subtitle="Top 5 promote, bottom 5 demote when the week closes." />
-            <span className="chip chip-green"><Flame size={9} /> {league.members.length} learners</span>
+            <span className="chip chip-green"><Flame size={9} /> {t("{count} learners", { count: league.members.length })}</span>
           </div>
           {league.members.length === 0 ? (
             <div className="p-8 text-center text-[11.5px] text-muted">No cohort members yet.</div>
@@ -198,7 +210,7 @@ export function LeagueView({ league }: { league: LeagueData }) {
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] text-muted">{index + 1}</span>
                       <span className="text-[11.5px] font-semibold capitalize" style={{ color: style.color }}>
-                        {tier}
+                        {t(tier.charAt(0).toUpperCase() + tier.slice(1))}
                       </span>
                     </div>
                     {current ? (
@@ -236,7 +248,7 @@ export function LeagueView({ league }: { league: LeagueData }) {
           <Card className="flex items-center justify-between gap-3 p-4">
             <div className="flex items-center gap-2 text-[11px] text-muted">
               <TrendingDown size={13} className="text-[#ff8fa3]" />
-              Bottom {league.demoteCount || 0} move down.
+              {t("Bottom {count} move down.", { count: league.demoteCount || 0 })}
             </div>
             <Link href="/learn" className="btn btn-dark btn-sm">
               Earn XP <ArrowRight size={12} />

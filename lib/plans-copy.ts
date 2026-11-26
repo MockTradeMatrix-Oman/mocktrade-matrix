@@ -1,8 +1,8 @@
 /**
  * Plan copy shared by the landing teaser and the public pricing page.
- * Every line here describes something that exists in this build. The expert
- * session is shown separately with a "Shipping next" label until a real
- * speaker and date are on the calendar.
+ * Every line here describes something included in this build. Monthly expert
+ * sessions are part of Premium; individual dates appear once a real speaker
+ * and time are confirmed.
  */
 
 export const PREMIUM_MONTH_CREDITS = 500;
@@ -28,7 +28,7 @@ export const PREMIUM_FEATURES = [
   "Detailed report with a personalised improvement plan",
 ];
 
-export const PREMIUM_SHIPPING = "Monthly expert session with a guest practitioner";
+export const PREMIUM_EXPERT_SESSION = "Monthly expert session with a guest practitioner";
 
 export const INSTITUTION_FEATURES = [
   "Everything in Premium for the educator account",
@@ -43,7 +43,7 @@ export const PLAN_COMPARE: Array<[string, string, string, string]> = [
   ["Learning modules", "Credit unlocks", "All unlocked", "All unlocked"],
   ["Final exam & certificate", "—", "Included", "Included"],
   ["Analytics", "Portfolio report", "Complete analytics", "Complete analytics"],
-  ["Monthly expert session", "—", "Shipping next", "Shipping next"],
+  ["Monthly expert session", "—", "Included", "Included"],
   ["Classrooms & cohort codes", "—", "—", "Included"],
   ["Educator analytics", "—", "—", "Included"],
   ["Team competitions", "—", "—", "Included"],

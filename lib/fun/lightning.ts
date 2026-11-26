@@ -23,6 +23,7 @@ type Row = {
   best_combo: number;
   xp: number;
   credits: number;
+  answer_offsets: string | null;
 };
 
 type QuestionRow = {
@@ -79,12 +80,29 @@ export function startLightning(userId: number, region: string) {
   return { runId: Number(result.lastId), startedAt, endsAt, questions };
 }
 
+/** A pace sample is milliseconds since the run started. Client timing is only
+ *  used to replay your own ghost — it never affects scoring or rewards. */
+export type GhostRun = {
+  correct: number;
+  durationMs: number;
+  offsets: number[];
+};
+
+function sanitizeOffsets(offsets: number[] | undefined): number[] {
+  if (!Array.isArray(offsets)) return [];
+  return offsets
+    .filter((n) => Number.isFinite(n) && n >= 0 && n <= LIGHTNING_MS)
+    .map((n) => Math.round(n))
+    .slice(0, LIGHTNING_QUESTIONS);
+}
+
 export function submitLightning(
   userId: number,
   region: string,
   runId: number,
   answers: Array<{ id: number; choice: number }>,
-  bestCombo: number
+  bestCombo: number,
+  offsets: number[] = []
 ) {
   const row = one<Row>("SELECT * FROM lightning_runs WHERE id = ? AND user_id = ?", runId, userId);
   if (!row) throw new Error("That Lightning Round no longer exists.");
@@ -123,15 +141,17 @@ export function submitLightning(
   const xp = rewardable ? correct * 6 + combo * 2 : 0;
   const credits = rewardable ? (correct >= 10 ? 5 : correct >= 8 ? 3 : 0) : 0;
 
+  const pace = sanitizeOffsets(offsets);
   run(
     `UPDATE lightning_runs
-        SET submitted_at = ?, correct = ?, best_combo = ?, xp = ?, credits = ?
+        SET submitted_at = ?, correct = ?, best_combo = ?, xp = ?, credits = ?, answer_offsets = ?
       WHERE id = ?`,
     now(),
     correct,
     combo,
     xp,
     credits,
+    pace.length ? JSON.stringify(pace) : null,
     runId
   );
   if (xp > 0 || credits > 0) {
@@ -151,11 +171,41 @@ export function submitLightning(
   };
 }
 
-export function lightningSummary(userId: number) {
-  const best = one<{ best: number; runs: number }>(
+export function lightningSummary(userId: number): { best: number; runs: number; ghost: GhostRun | null } {
+  const totals = one<{ best: number; runs: number }>(
     `SELECT COALESCE(MAX(correct), 0) AS best, COUNT(*) AS runs
        FROM lightning_runs WHERE user_id = ? AND submitted_at IS NOT NULL`,
     userId
   );
-  return { best: best?.best ?? 0, runs: best?.runs ?? 0 };
+  const best = totals?.best ?? 0;
+  const runs = totals?.runs ?? 0;
+  if (!best) return { best, runs, ghost: null };
+
+  // Fastest of the tied best runs becomes the ghost. It is always your own
+  // data — never a bot, an average, or an invented opponent.
+  const fastest = one<Row>(
+    `SELECT * FROM lightning_runs
+      WHERE user_id = ? AND submitted_at IS NOT NULL AND correct = ?
+      ORDER BY (submitted_at - started_at) ASC, id DESC LIMIT 1`,
+    userId,
+    best
+  );
+  if (!fastest) return { best, runs, ghost: null };
+
+  let offsets: number[] = [];
+  if (fastest.answer_offsets) {
+    try {
+      const parsed = JSON.parse(fastest.answer_offsets);
+      if (Array.isArray(parsed)) offsets = sanitizeOffsets(parsed);
+    } catch {}
+  }
+  return {
+    best,
+    runs,
+    ghost: {
+      correct: fastest.correct,
+      durationMs: Math.max(1, (fastest.submitted_at ?? fastest.ends_at) - fastest.started_at),
+      offsets,
+    },
+  };
 }

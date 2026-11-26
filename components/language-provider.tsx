@@ -1,12 +1,12 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { DEFAULT_LANG, LANG_STORAGE_KEY, Lang, dirFor, isLang, translate } from "@/lib/i18n";
+import { DEFAULT_LANG, LANG_STORAGE_KEY, Lang, dirFor, isLang, translate, translateTemplate, type TemplateParams } from "@/lib/i18n";
 
 type LangCtx = {
   lang: Lang;
   setLang: (lang: Lang) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: TemplateParams) => string;
 };
 
 const LangContext = createContext<LangCtx>({
@@ -189,7 +189,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     if (isLang(next)) setLangState(next);
   };
 
-  const t = useMemo(() => (key: string) => translate(key, lang), [lang]);
+  const t = useMemo(
+    () => (key: string, params?: TemplateParams) => translateTemplate(key, lang, params),
+    [lang]
+  );
   const value = useMemo(() => ({ lang, setLang, t }), [lang, t]);
 
   return <LangContext.Provider value={value}>{children}</LangContext.Provider>;

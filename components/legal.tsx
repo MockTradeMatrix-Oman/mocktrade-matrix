@@ -379,9 +379,8 @@ export function Legal() {
               </p>
               <p>
                 <strong className="text-ink">Expert sessions.</strong> Premium includes an invitation to a monthly
-                group session with a guest practitioner. Sessions are scheduled by the MockTradeMatrix team; the first
-                session is still being scheduled and is labelled Shipping next. Premium does not guarantee a
-                one-to-one meeting.
+                group session with a guest practitioner. Sessions are scheduled by the MockTradeMatrix team and appear
+                in the app once a speaker and date are confirmed. Premium does not guarantee a one-to-one meeting.
               </p>
               <p>
                 <strong className="text-ink">Refunds.</strong> Because no cash is collected in this build, there is
@@ -411,10 +410,6 @@ export function Legal() {
               <p>
                 <strong className="text-ink">Team.</strong> Pranav Ramsingh is the lead developer; Madhavan KS
                 created the core idea that students should feel market risk before they ever risk real money.
-                The full credit list is on the{" "}
-                <Link href="/developers" className="font-semibold text-[#8df5d0] underline-offset-2 hover:underline">
-                  Developers page
-                </Link>.
               </p>
               <p>
                 <strong className="text-ink">Independence.</strong> MockTrade Matrix is an independent
@@ -563,7 +558,6 @@ export function Legal() {
           <span>© {new Date().getFullYear()} MockTrade Matrix. A simulation — not investment advice.</span>
           <div className="flex items-center gap-3">
             <Link href="/" className="transition hover:text-ink">Home</Link>
-            <Link href="/developers" className="transition hover:text-ink">Developers</Link>
             <a href="#simulation-terms" className="transition hover:text-ink">Back to top</a>
             <span>SDG 4 · SDG 8 · SDG 12</span>
           </div>

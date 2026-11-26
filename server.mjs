@@ -1,14 +1,59 @@
 import { createServer } from "node:http";
+import fs from "node:fs";
+import path from "node:path";
 import next from "next";
 import { Server } from "socket.io";
 import { jwtVerify } from "jose";
 import envPkg from "@next/env";
 import { attachArena } from "./lib/arena-socket.mjs";
-import { restoreDatabase, startAutoBackup, flushBackup, dbPath } from "./lib/backup.mjs";
+import { restoreDatabase, startAutoBackup, flushBackup, dbPath, dataDir } from "./lib/backup.mjs";
 
 const { loadEnvConfig } = envPkg;
 
-loadEnvConfig(process.cwd(), process.env.NODE_ENV !== "production");
+// `npm run dev` passes --dev; `npm start` and Docker are production.
+const dev = process.argv.includes("--dev") || process.env.NODE_ENV === "development";
+process.env.NODE_ENV = dev ? "development" : "production";
+loadEnvConfig(process.cwd(), dev);
+
+const hostname = process.env.HOST || "0.0.0.0";
+const port = Number(process.env.PORT || 3000);
+
+// Shared readiness state. /api/health reads this so Render never reports a
+// healthy service after a failed restore or a dead market engine.
+const runtime = (globalThis.__mtm_runtime = {
+  restoreOk: true,
+  engineOk: false,
+  ready: false,
+});
+
+function originOf(value, fallback) {
+  try {
+    return new URL(value).origin;
+  } catch {
+    return fallback;
+  }
+}
+
+const publicOrigin = originOf(process.env.APP_URL, "https://mocktradematrix.onrender.com");
+const allowedOrigins = new Set([publicOrigin]);
+if (dev) {
+  allowedOrigins.add(`http://localhost:${port}`);
+  allowedOrigins.add(`http://127.0.0.1:${port}`);
+}
+
+function cleanStaleTempFiles() {
+  const tmpDir = path.join(dataDir(), "tmp");
+  if (!fs.existsSync(tmpDir)) return;
+  const cutoff = Date.now() - 60 * 60_000;
+  for (const name of fs.readdirSync(tmpDir)) {
+    const file = path.join(tmpDir, name);
+    try {
+      if (fs.statSync(file).mtimeMs < cutoff) fs.unlinkSync(file);
+    } catch {
+      /* ignore files that disappeared mid-sweep */
+    }
+  }
+}
 
 // On hosts with an ephemeral disk the database is fetched back from object
 // storage before any part of the app opens it. On a normal disk this is a no-op
@@ -16,13 +61,12 @@ loadEnvConfig(process.cwd(), process.env.NODE_ENV !== "production");
 const restored = await restoreDatabase();
 if (restored.ok) {
   console.log(`  [backup] restored ${(restored.bytes / 1024).toFixed(0)} KiB from object storage`);
-} else if (restored.reason && restored.reason !== "not-configured") {
-  console.log(`  [backup] no restore: ${restored.reason}`);
+} else if (restored.reason && restored.reason !== "not-configured" && restored.reason !== "database-already-present") {
+  console.error(`  [backup] restore failed: ${restored.reason}`);
+  runtime.restoreOk = false;
 }
 
-const dev = process.env.NODE_ENV !== "production";
-const hostname = process.env.HOST || "0.0.0.0";
-const port = Number(process.env.PORT || 3000);
+cleanStaleTempFiles();
 
 const DEV_SECRET = "mtm_dev_8f3a91c47be25d0fa6c1e9b7348d52ac1f0e6b9d";
 const authSecret = process.env.AUTH_SECRET;
@@ -38,6 +82,7 @@ if (!dev && (!authSecret || authSecret === DEV_SECRET)) {
 }
 
 const secret = new TextEncoder().encode(authSecret || DEV_SECRET);
+const key = authSecret || DEV_SECRET;
 
 function readCookie(header = "", name) {
   const match = header.split(";").map((c) => c.trim()).find((c) => c.startsWith(name + "="));
@@ -49,9 +94,24 @@ const handle = app.getRequestHandler();
 
 await app.prepare();
 
+const MUTATIONS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
 const httpServer = createServer((req, res) => {
   const pathname = new URL(req.url || "/", "http://localhost").pathname;
   if (pathname.startsWith("/api/socket")) return; // Socket.IO owns this path
+
+  // CSRF guard: state-changing requests must come from the canonical origin.
+  // The custom server's own engine start call is allowed by its shared key.
+  if (MUTATIONS.has(req.method || "")) {
+    const internal = req.headers["x-engine-key"] === key;
+    const origin = req.headers.origin;
+    if (!internal && (!origin || !allowedOrigins.has(origin))) {
+      res.writeHead(403, { "content-type": "application/json", "cache-control": "no-store" });
+      res.end(JSON.stringify({ error: "Invalid request origin." }));
+      return;
+    }
+  }
+
   handle(req, res);
 });
 
@@ -60,7 +120,7 @@ const io = new Server(httpServer, {
   serveClient: false,
   pingInterval: 20000,
   pingTimeout: 25000,
-  cors: { origin: true, credentials: true },
+  cors: { origin: [...allowedOrigins], credentials: true },
 });
 
 globalThis.__mtm_io = io;
@@ -86,18 +146,15 @@ httpServer.on("error", (err) => {
 
 httpServer.listen(port, hostname, async () => {
   console.log(`\n  MockTrade Matrix running at http://${hostname}:${port}\n`);
-  const key = authSecret || DEV_SECRET;
 
   // The arena opens its own handle on the shared SQLite file, so the Next side
-  // must have created and migrated the schema first. On a brand-new container
-  // (empty disk, no saved snapshot yet) the tables do not exist until a request
-  // loads lib/db.ts, and touching the file too early attaches an arena that
-  // can never save a match. /api/health imports lib/db, so it doubles as the
-  // schema initialiser here.
+  // must have created and migrated the schema first. /api/health reports
+  // db:"ok" even before full readiness, which is enough to continue booting.
   for (let attempt = 1; attempt <= 40; attempt++) {
     try {
       const res = await fetch(`http://127.0.0.1:${port}/api/health`);
-      if (res.ok) break;
+      const body = await res.json().catch(() => ({}));
+      if (res.ok || body.db === "ok") break;
     } catch {
       /* server not ready yet */
     }
@@ -105,7 +162,6 @@ httpServer.listen(port, hostname, async () => {
     await new Promise((r) => setTimeout(r, 750));
   }
 
-  // Quiz arena: global skill-based matchmaking, authoritative scoring, powerups.
   try {
     attachArena(io, { dbPath: dbPath() });
     console.log("  [arena] matchmaking attached");
@@ -114,9 +170,7 @@ httpServer.listen(port, hostname, async () => {
   }
 
   // Direct-message typing indicator. Purely a relay: the sender identity comes
-  // from the authenticated socket, never from the client payload, so one
-  // learner cannot impersonate another. Friendship is enforced by the HTTP
-  // route that stores messages.
+  // from the authenticated socket, never from the client payload.
   io.on("connection", (socket) => {
     socket.on("dm:typing", (payload) => {
       const to = Number(payload?.to);
@@ -128,6 +182,7 @@ httpServer.listen(port, hostname, async () => {
 
   startAutoBackup();
 
+  let engineStarted = false;
   for (let attempt = 1; attempt <= 20; attempt++) {
     try {
       const res = await fetch(`http://127.0.0.1:${port}/api/engine/start`, {
@@ -136,22 +191,30 @@ httpServer.listen(port, hostname, async () => {
       });
       const body = await res.json().catch(() => ({}));
       console.log(`  engine: ${res.status} ${JSON.stringify(body)}`);
-      if (res.ok) break;
+      if (res.ok) {
+        engineStarted = true;
+        break;
+      }
     } catch (err) {
       if (attempt === 20) console.error("  engine boot failed:", err?.message || err);
     }
     await new Promise((r) => setTimeout(r, 750));
+  }
+
+  runtime.engineOk = engineStarted;
+  runtime.ready = runtime.restoreOk && runtime.engineOk;
+  if (!runtime.ready) {
+    console.error("  [health] service is not ready: restore or engine startup failed");
   }
 });
 
 async function shutdown(signal) {
   if (shuttingDown) return;
   shuttingDown = true;
+  runtime.ready = false;
   console.log(`\n  ${signal} received, shutting down...`);
   io.close();
 
-  // Last snapshot before the container filesystem disappears. Bounded so a
-  // slow/unreachable object store cannot hold the process open indefinitely.
   await Promise.race([
     flushBackup(),
     new Promise((r) => setTimeout(r, 8000)),

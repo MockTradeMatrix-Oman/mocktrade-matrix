@@ -9,6 +9,7 @@ import {
 import { Badge, Card, Progress, SectionHead, cn } from "./ui";
 import { useToast } from "./toast";
 import { useCelebration } from "./celebrate";
+import { useLang } from "./language-provider";
 
 type Quest = {
   key: string;
@@ -64,6 +65,7 @@ export function QuestBoard({
   const router = useRouter();
   const { push } = useToast();
   const { celebrate } = useCelebration();
+  const { t } = useLang();
   const [quests, setQuests] = useState(initialQuests);
   const [freeze, setFreeze] = useState(initialFreeze);
   const [claiming, setClaiming] = useState<string | null>(null);
@@ -94,12 +96,12 @@ export function QuestBoard({
         body: JSON.stringify({ questKey: quest.key }),
       });
       const data = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(data?.error ?? "Could not claim that quest.");
+      if (!res.ok) throw new Error(data?.error ?? t("Could not claim that quest."));
       setQuests((prev) => prev.map((q) => (q.key === quest.key ? { ...q, claimed: true } : q)));
       push({
         tone: "reward",
-        title: `Quest complete: ${quest.title}`,
-        body: `+${quest.xp} XP and +${quest.credits} credits added.`,
+        title: t("Quest complete: {title}", { title: t(quest.title) }),
+        body: t("+{xp} XP and +{credits} credits added.", { xp: quest.xp, credits: quest.credits }),
       });
       celebrate({
         tone: "green",
@@ -110,8 +112,8 @@ export function QuestBoard({
     } catch (error) {
       push({
         tone: "error",
-        title: "Claim failed",
-        body: error instanceof Error ? error.message : "Try again in a moment.",
+        title: t("Claim failed"),
+        body: error instanceof Error ? error.message : t("Try again in a moment."),
       });
     } finally {
       setClaiming(null);
@@ -124,24 +126,24 @@ export function QuestBoard({
     try {
       const res = await fetch("/api/fun/freeze", { method: "POST" });
       const data = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(data?.error ?? "Could not buy a streak freeze.");
+      if (!res.ok) throw new Error(data?.error ?? t("Try again in a moment."));
       setFreeze(data.freezes as Freeze);
       push({
         tone: "success",
-        title: "Streak freeze ready",
-        body: "It is used automatically if you miss exactly one day.",
+        title: t("Streak freeze ready"),
+        body: t("It is used automatically if you miss exactly one day."),
       });
       celebrate({
         tone: "violet",
-        title: "Streak protected",
-        body: `You now hold ${data.freezes?.unused ?? 1} freeze.`,
+        title: t("Streak protected"),
+        body: t("You now hold {count} freeze.", { count: data.freezes?.unused ?? 1 }),
       });
       router.refresh();
     } catch (error) {
       push({
         tone: "error",
-        title: "Purchase failed",
-        body: error instanceof Error ? error.message : "Try again in a moment.",
+        title: t("Purchase failed"),
+        body: error instanceof Error ? error.message : t("Try again in a moment."),
       });
     } finally {
       setBuying(false);
@@ -158,7 +160,7 @@ export function QuestBoard({
               <Sparkles size={13} className="text-[#ffd08d]" />
             </div>
             <div className="num mt-2 text-[24px] font-semibold leading-none text-[#ffd08d]">{claimable}</div>
-            <div className="mt-1 text-[10.5px] text-muted">of {quests.length} daily quests</div>
+            <div className="mt-1 text-[10.5px] text-muted">{t("of {count} daily quests", { count: quests.length })}</div>
           </Card>
           <Card className="p-4">
             <div className="flex items-center justify-between">
@@ -166,7 +168,7 @@ export function QuestBoard({
               <CheckCircle2 size={13} className="text-[#5beeb9]" />
             </div>
             <div className="num mt-2 text-[24px] font-semibold leading-none text-[#5beeb9]">{done}</div>
-            <div className="mt-1 text-[10.5px] text-muted">{totalXp} XP available today</div>
+            <div className="mt-1 text-[10.5px] text-muted">{t("{xp} XP available today", { xp: totalXp })}</div>
           </Card>
           <Card className="p-4">
             <div className="flex items-center justify-between">
@@ -271,7 +273,7 @@ export function QuestBoard({
               </div>
               <div>
                 <div className="text-[13px] font-semibold">Streak freeze</div>
-                <div className="text-[10.5px] text-muted">{freeze.unused}/{freeze.holdLimit} held</div>
+                <div className="text-[10.5px] text-muted">{t("{held}/{limit} held", { held: freeze.unused, limit: freeze.holdLimit })}</div>
               </div>
             </div>
             <p className="relative mt-3 text-[11px] leading-relaxed text-muted">
@@ -294,10 +296,13 @@ export function QuestBoard({
               className={cn("btn mt-3 w-full", freeze.canBuy ? "btn-primary" : "btn-dark opacity-60")}
             >
               {buying ? <Loader2 size={13} className="animate-spin" /> : <Snowflake size={13} />}
-              {freeze.canBuy ? `Buy freeze · ${freeze.cost} credits` : "Limit reached"}
+              {freeze.canBuy ? t("Buy freeze · {cost} credits", { cost: freeze.cost }) : "Limit reached"}
             </button>
             <div className="relative mt-2 text-center text-[9.5px] text-muted">
-              Max {freeze.buyLimit} purchases per 30 days. Bought recently: {freeze.boughtRecent}/{freeze.buyLimit}.
+              {t("Max {limit} purchases per 30 days. Bought recently: {bought}/{limit}.", {
+                limit: freeze.buyLimit,
+                bought: freeze.boughtRecent,
+              })}
             </div>
           </div>
         </Card>
@@ -308,7 +313,7 @@ export function QuestBoard({
               <Flame size={20} />
             </div>
             <div>
-              <div className="text-[13px] font-semibold">{streak}-day streak</div>
+              <div className="text-[13px] font-semibold">{t("{count}-day streak", { count: streak })}</div>
               <div className="text-[10.5px] text-muted">Sign in every calendar day</div>
             </div>
           </div>
@@ -341,7 +346,7 @@ export function QuestBoard({
                 <div key={row.id} className="flex items-center justify-between text-[10.5px]">
                   <span className="text-muted">{new Date(row.purchased_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>
                   <span className={row.used_day ? "text-[#ffd08d]" : "text-[#5beeb9]"}>
-                    {row.used_day ? `Used ${row.used_day}` : "Available"}
+                    {row.used_day ? t("Used {day}", { day: row.used_day }) : "Available"}
                   </span>
                 </div>
               ))}

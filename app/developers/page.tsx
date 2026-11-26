@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Developers } from "@/components/developers";
+import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Developers — MockTrade Matrix",
-  description:
-    "Meet the people behind MockTrade Matrix: Pranav Ramsingh, lead developer, and Madhavan KS, who created the core idea.",
+  title: "Not found — MockTrade Matrix",
+  robots: { index: false, follow: false },
 };
 
 export default function DevelopersPage() {
-  return <Developers />;
+  // The team page is retired for now. Keep the old URL from shipping.
+  notFound();
 }

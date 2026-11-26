@@ -1,8 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import type { HiloCard, HiloMood } from "@/lib/fun/hilo";
+import type { HiloCard, HiloMood, HiloText } from "@/lib/fun/hilo";
 import { cn } from "@/lib/cn";
 import { Card } from "./ui";
+import { useLang } from "./language-provider";
 
 const MOOD_STYLE: Record<HiloMood, { ring: string; glow: string; body: string; label: string }> = {
   happy: { ring: "#2fe3a0", glow: "rgba(47,227,160,.22)", body: "#1f8f6a", label: "Cheerful" },
@@ -94,7 +97,20 @@ export function HiloFace({
 }
 
 export function HiloCardView({ card, className }: { card: HiloCard; className?: string }) {
+  const { t } = useLang();
   const mood = MOOD_STYLE[card.mood];
+
+  // Parameters can themselves be copy keys (tier labels, module titles), so
+  // translate string parameters before filling the template.
+  const fill = (part: HiloText) => {
+    const params = part.params
+      ? Object.fromEntries(
+          Object.entries(part.params).map(([key, value]) => [key, typeof value === "string" ? t(value) : value])
+        )
+      : undefined;
+    return t(part.key, params);
+  };
+
   return (
     <Card className={cn("overflow-hidden", className)}>
       <div className="relative p-4 sm:p-5">
@@ -108,22 +124,26 @@ export function HiloCardView({ card, className }: { card: HiloCard; className?: 
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">HiLo</span>
               <span className="chip" style={{ borderColor: `${mood.ring}33`, color: mood.ring }}>
-                {mood.label}
+                {t(mood.label)}
               </span>
             </div>
-            <div className="mt-1 text-[14.5px] font-semibold leading-snug tracking-tight">{card.headline}</div>
-            <p className="mt-1 text-[11.5px] leading-relaxed text-muted">{card.message}</p>
+            <div className="mt-1 text-[14.5px] font-semibold leading-snug tracking-tight">{fill(card.headline)}</div>
+            <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
+              {card.message.map((part, index) => (
+                <span key={`${part.key}-${index}`}>{index > 0 ? " " : ""}{fill(part)}</span>
+              ))}
+            </p>
           </div>
         </div>
 
         {card.chips.length > 0 && (
           <div className="relative mt-3 flex flex-wrap gap-1.5">
-            {card.chips.map((chip) => (
+            {card.chips.map((chip, index) => (
               <span
-                key={chip}
+                key={`${chip.key}-${index}`}
                 className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[9.5px] font-medium text-muted"
               >
-                {chip}
+                {fill(chip)}
               </span>
             ))}
           </div>
@@ -132,8 +152,8 @@ export function HiloCardView({ card, className }: { card: HiloCard; className?: 
         <div className="relative mt-3.5 flex items-start gap-2 rounded-xl border border-white/[0.05] bg-black/20 px-3 py-2.5">
           <span className="mt-0.5 text-[13px]" aria-hidden="true">✦</span>
           <p className="text-[11px] leading-relaxed text-[#c9d2e2]">
-            <span className="font-semibold" style={{ color: mood.ring }}>HiLo tip · </span>
-            {card.tip}
+            <span className="font-semibold" style={{ color: mood.ring }}>{t("HiLo tip ·")}</span>{" "}
+            {fill(card.tip)}
           </p>
         </div>
 

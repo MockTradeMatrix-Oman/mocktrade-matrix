@@ -10,6 +10,7 @@ import {
 import { Badge, Card, Progress, SectionHead, cn } from "./ui";
 import { useToast } from "./toast";
 import { useCelebration } from "./celebrate";
+import { useLang } from "./language-provider";
 
 type Boss = {
   key: string;
@@ -103,6 +104,7 @@ export function BossBattle({
   const router = useRouter();
   const { push } = useToast();
   const { celebrate } = useCelebration();
+  const { t } = useLang();
   const [status, setStatus] = useState(initialStatus);
   const [phase, setPhase] = useState<"idle" | "playing" | "result">("idle");
   const [run, setRun] = useState<StartResult | null>(null);
@@ -134,7 +136,7 @@ export function BossBattle({
           }),
         });
         const data = await res.json().catch(() => null);
-        if (!res.ok) throw new Error(data?.error ?? "Could not submit this battle.");
+        if (!res.ok) throw new Error(data?.error ?? t("Try again in a moment."));
         const value = data as Result;
         setResult(value);
         setStatus(value.status);
@@ -142,29 +144,34 @@ export function BossBattle({
         if (value.passed) {
           push({
             tone: "reward",
-            title: `${value.boss.name} defeated`,
+            title: t("{boss} defeated", { boss: t(value.boss.name) }),
             body: value.firstPass
-              ? `+${value.xp} XP and +${value.credits} credits. First clear this month.`
-              : "Already rewarded this month. The clear still counts.",
+              ? t("+{xp} XP and +{credits} credits. First clear this month.", {
+                  xp: value.xp,
+                  credits: value.credits,
+                })
+              : t("Already rewarded this month. The clear still counts."),
           });
           celebrate({
             tone: "amber",
-            title: `Boss defeated · ${value.percent}%`,
-            body: value.firstPass ? `+${value.xp} XP · +${value.credits} credits` : "Retake clear",
+            title: t("Boss defeated · {percent}%", { percent: value.percent }),
+            body: value.firstPass
+              ? `+${value.xp} XP · ` + t("+{credits} credits", { credits: value.credits })
+              : t("Retake clear"),
           });
         } else {
           push({
             tone: "error",
-            title: `${value.percent}% — below the ${value.passMark}% mark`,
-            body: "Read the review, then take the boss again. Retakes are free.",
+            title: t("{percent}% — below the {mark}% mark", { percent: value.percent, mark: value.passMark }),
+            body: t("Read the review, then take the boss again. Retakes are free."),
           });
         }
         router.refresh();
       } catch (error) {
         push({
           tone: "error",
-          title: "Battle not submitted",
-          body: error instanceof Error ? error.message : "Try again in a moment.",
+          title: t("Battle not submitted"),
+          body: error instanceof Error ? error.message : t("Try again in a moment."),
         });
         submitted.current = false;
       } finally {
@@ -196,7 +203,7 @@ export function BossBattle({
         body: JSON.stringify({ action: "start" }),
       });
       const data = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(data?.error ?? "Could not start the boss battle.");
+      if (!res.ok) throw new Error(data?.error ?? t("Try again in a moment."));
       const value = data as StartResult;
       submitted.current = false;
       answersRef.current = new Map();
@@ -207,12 +214,12 @@ export function BossBattle({
       setResult(null);
       setRemaining(value.endsAt - Date.now());
       setPhase("playing");
-      if (value.resumed) push({ tone: "info", title: "Battle resumed", body: "Your timer kept running." });
+      if (value.resumed) push({ tone: "info", title: t("Battle resumed"), body: t("Your timer kept running.") });
     } catch (error) {
       push({
         tone: "error",
-        title: "Could not start",
-        body: error instanceof Error ? error.message : "Try again in a moment.",
+        title: t("Could not start"),
+        body: error instanceof Error ? error.message : t("Try again in a moment."),
       });
     } finally {
       setStarting(false);
@@ -249,8 +256,8 @@ export function BossBattle({
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone={status.boss.accent}><Swords size={9} /> Monthly boss</Badge>
-                    <Badge tone="neutral"><Timer size={9} /> {Math.round(status.durationMs / 60_000)} min</Badge>
-                    <Badge tone="red"><Lock size={9} /> {status.passMark}% to pass</Badge>
+                    <Badge tone="neutral"><Timer size={9} /> {t("{count} min", { count: Math.round(status.durationMs / 60_000) })}</Badge>
+                    <Badge tone="red"><Lock size={9} /> {t("{count}% to pass", { count: status.passMark })}</Badge>
                   </div>
                   <h1 className="mt-2 text-[24px] font-semibold leading-tight tracking-tight sm:text-[28px]">
                     {status.boss.name}
@@ -261,7 +268,11 @@ export function BossBattle({
               <div className="text-right">
                 <div className="eyebrow">Window closes</div>
                 <div className="num mt-1 text-[20px] font-semibold" style={{ color: accent.color }}>
-                  {status.daysLeft === 0 ? "Today" : `${status.daysLeft} day${status.daysLeft === 1 ? "" : "s"}`}
+                  {status.daysLeft === 0
+                    ? t("Today")
+                    : status.daysLeft === 1
+                      ? t("{count} day left.", { count: status.daysLeft })
+                      : t("{count} days left.", { count: status.daysLeft })}
                 </div>
               </div>
             </div>
@@ -303,7 +314,12 @@ export function BossBattle({
               {status.passed ? (
                 <Badge tone="green"><Check size={9} /> Cleared this month</Badge>
               ) : (
-                <Badge tone="amber"><Flame size={9} /> {status.attempts} attempt{status.attempts === 1 ? "" : "s"}</Badge>
+                <Badge tone="amber">
+                  <Flame size={9} />
+                  {status.attempts === 1
+                    ? t("{count} attempt", { count: status.attempts })
+                    : t("{count} attempts", { count: status.attempts })}
+                </Badge>
               )}
             </div>
             <p className="relative mt-2 text-[9.5px] text-muted">
@@ -379,7 +395,7 @@ export function BossBattle({
               <span className="num">{index + 1}/{run.questions.length}</span>
             </div>
             <div className="flex items-center gap-3">
-              <span className="text-[10.5px] text-muted">{answered} answered</span>
+              <span className="text-[10.5px] text-muted">{t("{count} answered", { count: answered })}</span>
               <span className={cn("num flex items-center gap-1 text-[13px] font-semibold", left <= 60_000 ? "text-[#ff8fa3]" : "text-[#7fdcff]")}>
                 <Timer size={13} /> {clock(left)}
               </span>
@@ -432,7 +448,7 @@ export function BossBattle({
               <button
                 key={q.id}
                 onClick={() => setIndex(qIndex)}
-                aria-label={`Question ${qIndex + 1}`}
+                aria-label={`${t("Question")} ${qIndex + 1}`}
                 className={cn(
                   "h-6 w-6 rounded-md border text-[9px] font-semibold transition",
                   qIndex === index
@@ -487,17 +503,21 @@ export function BossBattle({
             {value?.percent ?? 0}%
           </div>
           <h2 className="relative mt-3 text-[20px] font-semibold tracking-tight">
-            {value?.passed ? `${value.boss.name} defeated` : "The boss held the line"}
+            {value?.passed ? t("{boss} defeated", { boss: t(value.boss.name) }) : t("The boss held the line")}
           </h2>
           <p className="relative mt-1 text-[11.5px] text-muted">
-            {value?.score ?? 0} of {value?.total ?? 0} correct · pass mark {value?.passMark ?? status.passMark}%
+            {t("{score} of {total} correct · pass mark {mark}%", {
+              score: value?.score ?? 0,
+              total: value?.total ?? 0,
+              mark: value?.passMark ?? status.passMark,
+            })}
           </p>
           {value && (
             <div className="relative mt-3 flex flex-wrap justify-center gap-2">
               {value.passed && value.firstPass && (
                 <>
                   <Badge tone="amber"><Zap size={9} /> +{value.xp} XP</Badge>
-                  <Badge tone="cyan"><Trophy size={9} /> +{value.credits} credits</Badge>
+                  <Badge tone="cyan"><Trophy size={9} /> {t("+{credits} credits", { credits: value.credits })}</Badge>
                 </>
               )}
               {value.passed && !value.firstPass && <Badge tone="green"><Check size={9} /> Retake clear</Badge>}
@@ -537,7 +557,7 @@ export function BossBattle({
                     <div className="mt-0.5 text-[12px] font-medium leading-snug">{reviewIndex + 1}. {item.prompt}</div>
                     {!item.ok && (
                       <div className="mt-1 text-[11px] text-[#5beeb9]">
-                        Correct: {item.options[item.correct] ?? "—"}
+                        {t("Correct:")} {item.options[item.correct] ?? "—"}
                       </div>
                     )}
                     <div className="mt-1 text-[10.5px] leading-relaxed text-muted">{item.explanation}</div>

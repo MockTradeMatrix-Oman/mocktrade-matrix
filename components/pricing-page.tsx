@@ -6,7 +6,7 @@ import { Badge } from "./ui";
 import { ActivatePremium } from "./activate-premium";
 import { CONTACT_EMAIL, institutionEmail } from "@/lib/contact";
 import {
-  FREE_FEATURES, INSTITUTION_FEATURES, PLAN_COMPARE, PREMIUM_FEATURES, PREMIUM_SHIPPING,
+  FREE_FEATURES, INSTITUTION_FEATURES, PLAN_COMPARE, PREMIUM_EXPERT_SESSION, PREMIUM_FEATURES,
 } from "@/lib/plans-copy";
 import { PREMIUM_MONTH_CREDITS } from "@/lib/plans";
 
@@ -25,7 +25,7 @@ const FAQ: Array<[string, string]> = [
   ],
   [
     "How do the monthly expert sessions work?",
-    "Premium members are invited first to a monthly group session with a guest practitioner. Sessions are scheduled by the MockTradeMatrix team. The first session is still being scheduled, so it is labelled Shipping next until a real speaker and date are confirmed.",
+    "Premium members are invited first to a monthly group session with a guest practitioner. Sessions are scheduled by the MockTradeMatrix team and appear here once a speaker and date are confirmed. Premium does not guarantee a one-to-one meeting.",
   ],
   [
     "Can I pay with cash?",
@@ -118,13 +118,7 @@ export function PricingPage({
                 </li>
               ))}
               <li className="flex items-start gap-2 text-[11px] leading-relaxed text-[#b9c2d2]">
-                <Sparkles size={11} className="mt-0.5 shrink-0 text-[#ffd08d]" />
-                <span>
-                  {PREMIUM_SHIPPING}{" "}
-                  <span className="ml-1 rounded bg-[rgba(255,192,97,.12)] px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-wide text-[#ffd08d]">
-                    Shipping next
-                  </span>
-                </span>
+                <Check size={11} className="mt-0.5 shrink-0 text-[#5beeb9]" /> {PREMIUM_EXPERT_SESSION}
               </li>
             </ul>
             <ActivatePremium

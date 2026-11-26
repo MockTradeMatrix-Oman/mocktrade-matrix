@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Award, BookOpen, Check, Coins, Flame, GraduationCap, ListChecks, Medal, ShieldAlert,
   Skull, Swords, Target, Users, Zap,
 } from "lucide-react";
 import { Badge, Card, Progress, SectionHead, cn } from "./ui";
 import { useCelebration } from "./celebrate";
+import { useLang } from "./language-provider";
 
 export type BadgeItem = {
   key: string;
@@ -46,16 +47,29 @@ const TIER: Record<string, { color: string; border: string; bg: string; label: s
 export function BadgeGrid({ badges, newKeys }: { badges: BadgeItem[]; newKeys: string[] }) {
   const [filter, setFilter] = useState<"all" | "earned" | "locked">("all");
   const { celebrate } = useCelebration();
+  const { t } = useLang();
+  const tRef = useRef(t);
+  tRef.current = t;
   const earned = badges.filter((b) => b.earned);
 
   useEffect(() => {
     if (newKeys.length === 0) return;
-    const first = badges.find((b) => b.key === newKeys[0]);
-    celebrate({
-      tone: "violet",
-      title: newKeys.length === 1 ? "Badge unlocked" : `${newKeys.length} badges unlocked`,
-      body: first ? first.title : undefined,
-    });
+    // The language provider restores the saved language in its own mount
+    // effect, which runs after this one. Defer one tick and read the latest
+    // translator so a backfill celebration opens in the learner's language.
+    const timer = setTimeout(() => {
+      const translate = tRef.current;
+      const first = badges.find((b) => b.key === newKeys[0]);
+      celebrate({
+        tone: "violet",
+        title:
+          newKeys.length === 1
+            ? translate("Badge unlocked")
+            : translate("{count} badges unlocked", { count: newKeys.length }),
+        body: first ? translate(first.title) : undefined,
+      });
+    }, 0);
+    return () => clearTimeout(timer);
     // Only the server-provided backfill should trigger this once per mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -89,7 +103,8 @@ export function BadgeGrid({ badges, newKeys }: { badges: BadgeItem[]; newKeys: s
           <div className="mt-2 text-[14px] font-semibold">
             {badges
               .filter((b) => !b.earned)
-              .sort((a, b) => b.progress / b.target - a.progress / a.target)[0]?.title ?? "All earned"}
+              .sort((a, b) => b.progress / b.target - a.progress / a.target)[0]
+              ?.title ?? t("All earned")}
           </div>
           <div className="mt-1 text-[10.5px] text-muted">Keep going — no badge expires</div>
         </Card>
@@ -100,7 +115,9 @@ export function BadgeGrid({ badges, newKeys }: { badges: BadgeItem[]; newKeys: s
           </div>
           <Progress value={(earned.length / Math.max(1, badges.length)) * 100} tone="violet" className="mt-4" />
           <div className="mt-2 text-[10.5px] text-muted">
-            {Math.round((earned.length / Math.max(1, badges.length)) * 100)}% of the cabinet
+            {t("{percent}% of the cabinet", {
+              percent: Math.round((earned.length / Math.max(1, badges.length)) * 100),
+            })}
           </div>
         </Card>
       </div>
@@ -118,7 +135,7 @@ export function BadgeGrid({ badges, newKeys }: { badges: BadgeItem[]; newKeys: s
                   filter === value ? "bg-white/[0.09] text-ink" : "text-muted hover:text-ink"
                 )}
               >
-                {value}
+                {t(value)}
               </button>
             ))}
           </div>
@@ -166,19 +183,19 @@ export function BadgeGrid({ badges, newKeys }: { badges: BadgeItem[]; newKeys: s
                   {badge.earned ? (
                     <div className="flex items-center justify-between">
                       <Badge tone={badge.tier === "violet" ? "violet" : badge.tier === "gold" ? "amber" : badge.tier === "silver" ? "neutral" : "amber"}>
-                        {tone.label}
+                        {t(tone.label)}
                       </Badge>
                       <span className="text-[9px] text-muted">
                         {badge.earnedAt
                           ? new Date(badge.earnedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
-                          : "Earned"}
+                          : t("Earned")}
                       </span>
                     </div>
                   ) : (
                     <>
                       <Progress value={(badge.progress / badge.target) * 100} tone="violet" />
                       <div className="mt-1.5 flex items-center justify-between text-[9px] text-muted">
-                        <span>{tone.label}</span>
+                        <span>{t(tone.label)}</span>
                         <span className="num">{badge.progress}/{badge.target}</span>
                       </div>
                     </>

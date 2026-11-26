@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft, ArrowUpRight, BrainCircuit, Building2, CandlestickChart, ChevronRight,
-  Info, Layers, Minus, Plus, ShieldCheck, Sparkles, TrendingDown, TrendingUp, Zap,
+  Info, Layers, Minus, Newspaper, Plus, ShieldCheck, Sparkles, TrendingDown, TrendingUp, Zap,
 } from "lucide-react";
 import { Badge, Card, ChangePill, SectionHead, Segmented, cn } from "./ui";
 import { PriceChart, Sparkline, type ChartPoint } from "./charts";
+import { AssetNews } from "./asset-news";
 import { useMarket } from "./socket";
 import { useToast } from "./toast";
+import type { NewsItem, RegimeView } from "@/lib/news-types";
 import {
   CLASS_META, BROKERAGE, TAX, brokerageFor, estimateOrder, fmtMoney, fmtNum, fmtPct, fmtQty,
   toLocal,
@@ -53,6 +55,10 @@ export function AssetDetail({
   forecast,
   accuracy,
   related,
+  initialTab = "overview",
+  news,
+  regime,
+  researched,
 }: {
   asset: DetailAsset;
   initialPoints: ChartPoint[];
@@ -63,6 +69,10 @@ export function AssetDetail({
   forecast: DetailForecast;
   accuracy: number;
   related: Array<{ symbol: string; name: string; class: string; price: number; prev_close: number; spark: number[] }>;
+  initialTab?: "overview" | "news";
+  news: NewsItem[];
+  regime: RegimeView;
+  researched: boolean;
 }) {
   const router = useRouter();
   const { push } = useToast();
@@ -83,6 +93,9 @@ export function AssetDetail({
   const [side, setSide] = useState<"BUY" | "SELL">("BUY");
   const [qty, setQty] = useState("1");
   const [submitting, setSubmitting] = useState(false);
+  const [tab, setTab] = useState<"overview" | "news">(initialTab);
+
+  useEffect(() => setTab(initialTab), [initialTab]);
 
   const bucket = asset.class === "crypto" ? "crypto" : "main";
   const available = bucket === "crypto" ? cryptoCash : cash;
@@ -161,6 +174,11 @@ export function AssetDetail({
 
   const cls = CLASS_META[asset.class] ?? { label: asset.class, short: "MT" };
 
+  function switchTab(next: "overview" | "news") {
+    setTab(next);
+    router.push(next === "news" ? `?tab=news` : `?tab=overview`, { scroll: false });
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-1.5 text-[10px] text-muted">
@@ -189,7 +207,12 @@ export function AssetDetail({
               </div>
             </div>
             <div className="text-right">
-              <div className="num text-[28px] font-semibold leading-none">{fmtMoney(priceLocal, region)}</div>
+              <div className="flex items-center justify-end gap-2">
+                <span className="h-1.5 w-1.5 animate-live-pulse rounded-full bg-[#2fe3a0] text-[#2fe3a0]" />
+                <div key={priceLocal} className={cn("num rounded-lg px-1 text-[28px] font-semibold leading-none", up ? "flash-up" : "flash-down")}>
+                  {fmtMoney(priceLocal, region)}
+                </div>
+              </div>
               <div className="mt-1.5 flex items-center justify-end gap-2">
                 <ChangePill value={chg} showIcon />
                 <span className="text-[10.5px] text-muted">{fmtMoney(toLocal(priceUsd - asset.prev_close, region), region)} today</span>
@@ -218,6 +241,42 @@ export function AssetDetail({
         </div>
       </Card>
 
+      <Card className="flex flex-wrap items-center justify-between gap-3 p-3">
+        <Segmented
+          value={tab}
+          onChange={switchTab}
+          options={[
+            { id: "overview", label: <span className="flex items-center gap-1.5"><Layers size={12} /> Overview</span> },
+            { id: "news", label: <span className="flex items-center gap-1.5"><Newspaper size={12} /> News &amp; research</span> },
+          ]}
+        />
+        <span className="text-[9.5px] text-muted">
+          {tab === "news" ? "Today's simulated briefing · research is logged when this tab opens" : "Pulsing prices follow the simulated market engine"}
+        </span>
+      </Card>
+
+      {tab === "news" ? (
+        <AssetNews
+          snapshot={{
+            symbol: asset.symbol,
+            name: asset.name,
+            sector: asset.sector,
+            priceLabel: fmtMoney(priceLocal, region),
+            changePct: chg,
+            sentiment,
+            volatility: asset.volatility,
+            esg: asset.esg,
+            bias: regime.sectorBias[asset.sector ?? ""] ?? 0,
+            about: asset.about,
+          }}
+          news={news}
+          regime={regime}
+          researched={researched}
+          related={related}
+          region={region}
+        />
+      ) : (
+      <>
       <div className="grid gap-4 xl:grid-cols-[1.65fr_1fr]">
         {/* chart + stats */}
         <div className="space-y-4">
@@ -436,6 +495,8 @@ export function AssetDetail({
           })}
         </div>
       </Card>
+      </>
+      )}
     </div>
   );
 }

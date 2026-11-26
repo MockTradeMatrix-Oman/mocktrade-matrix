@@ -5,6 +5,7 @@ import { isPremium } from "@/lib/plans";
 import { lightningSummary } from "@/lib/fun/lightning";
 import { LightningGame } from "@/components/lightning-game";
 import { PremiumGate } from "@/components/premium-gate";
+import { T } from "@/components/t";
 
 export const dynamic = "force-dynamic";
 
@@ -50,8 +51,13 @@ export default async function LightningPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <div className="chip chip-violet"><Zap size={9} /> Best {summary.best}/12</div>
-          <div className="chip chip-cyan">{summary.runs} run{summary.runs === 1 ? "" : "s"}</div>
+          <div className="chip chip-violet"><Zap size={9} /> <T k="Best {best}/12" p={{ best: summary.best }} /></div>
+          <div className="chip chip-cyan">
+            <T
+              k={summary.runs === 1 ? "{count} completed run" : "{count} completed runs"}
+              p={{ count: summary.runs }}
+            />
+          </div>
         </div>
       </div>
 

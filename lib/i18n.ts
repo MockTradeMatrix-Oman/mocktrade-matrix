@@ -15,6 +15,7 @@ import { plansHi, plansTa, plansAr } from "./i18n-plans";
 import { analyticsHi, analyticsTa, analyticsAr } from "./i18n-analytics";
 import { certHi, certTa, certAr } from "./i18n-certificates";
 import { funHi, funTa, funAr } from "./i18n-fun";
+import { newsHi, newsTa, newsAr } from "./i18n-news";
 
 export const LANGUAGES = [
   { code: "en", label: "English", native: "English", dir: "ltr" },
@@ -30,9 +31,9 @@ export const DEFAULT_LANG: Lang = "en";
 export const LANG_STORAGE_KEY = "mtm_lang";
 
 export const dictionaries: Record<Exclude<Lang, "en">, Dict> = {
-  hi: { ...hi, ...questHi, ...plansHi, ...analyticsHi, ...certHi, ...funHi },
-  ta: { ...ta, ...questTa, ...plansTa, ...analyticsTa, ...certTa, ...funTa },
-  ar: { ...ar, ...questAr, ...plansAr, ...analyticsAr, ...certAr, ...funAr },
+  hi: { ...hi, ...questHi, ...plansHi, ...analyticsHi, ...certHi, ...funHi, ...newsHi },
+  ta: { ...ta, ...questTa, ...plansTa, ...analyticsTa, ...certTa, ...funTa, ...newsTa },
+  ar: { ...ar, ...questAr, ...plansAr, ...analyticsAr, ...certAr, ...funAr, ...newsAr },
 };
 
 export function normalizeCopy(value: string): string {
@@ -71,6 +72,24 @@ export function translate(key: string, lang: Lang): string {
   const direct = dict[normalized];
   if (direct) return direct;
   return looseIndex(lang)[looseCopy(normalized)] ?? key;
+}
+
+export type TemplateParams = Record<string, string | number>;
+
+/**
+ * Translate a template and fill its `{name}` placeholders.
+ *
+ * The dictionary is keyed by English source text, so a template is stored with
+ * its placeholders intact, for example `"Best {best}/12"`. Anything the
+ * dictionary does not know falls back to the English template, which keeps
+ * live copy readable while translations catch up.
+ */
+export function translateTemplate(key: string, lang: Lang, params?: TemplateParams): string {
+  const out = translate(key, lang);
+  if (!params) return out;
+  return out.replace(/\{(\w+)\}/g, (match, name: string) =>
+    name in params ? String(params[name]) : match
+  );
 }
 
 export function dirFor(lang: Lang): "ltr" | "rtl" {

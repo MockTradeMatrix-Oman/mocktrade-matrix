@@ -16,7 +16,21 @@ const execFileAsync = promisify(execFile);
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const ALLOWED_EXT = [".jpg", ".jpeg", ".png", ".webp", ".bmp"];
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/bmp", "image/x-ms-bmp"];
+
+/** Trust the bytes, not the filename or client-provided MIME type. */
+function detectImageExtension(buffer: Buffer): string | null {
+  if (buffer.length < 12) return null;
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return ".jpg";
+  if (
+    buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47 &&
+    buffer[4] === 0x0d && buffer[5] === 0x0a && buffer[6] === 0x1a && buffer[7] === 0x0a
+  ) return ".png";
+  if (
+    buffer.toString("ascii", 0, 4) === "RIFF" && buffer.toString("ascii", 8, 12) === "WEBP"
+  ) return ".webp";
+  if (buffer[0] === 0x42 && buffer[1] === 0x4d) return ".bmp";
+  return null;
+}
 
 const rate = ((globalThis as any).__mtm_doc_attempts ??= new Map<number, number[]>()) as Map<number, number[]>;
 
@@ -61,12 +75,13 @@ export async function POST(req: Request) {
   if (file.size < 4_000) return failure(422, "That image is too small to read. Try a full-resolution photo.");
   if (file.size > MAX_BYTES) return failure(413, "That image is larger than 10 MB. Use a smaller photo.");
 
-  const ext = path.extname(file.name || "").toLowerCase();
-  if (!ALLOWED_TYPES.includes(file.type) && !ALLOWED_EXT.includes(ext)) {
-    return failure(415, "Upload a JPG, PNG, WEBP or BMP image of your document.");
-  }
-
   const buffer = Buffer.from(await file.arrayBuffer());
+  const detectedExt = detectImageExtension(buffer);
+  const claimedExt = path.extname(file.name || "").toLowerCase();
+  if (!detectedExt || !ALLOWED_EXT.includes(detectedExt) || (claimedExt && !ALLOWED_EXT.includes(claimedExt))) {
+    return failure(415, "Upload a real JPG, PNG, WEBP or BMP image of your document.");
+  }
+  const ext = detectedExt;
   const hash = crypto.createHash("sha256").update(buffer).digest("hex");
 
   // A verified document may belong to exactly one account.
@@ -78,7 +93,7 @@ export async function POST(req: Request) {
     return failure(409, "This document is already linked to another account. Use your own document.");
   }
 
-  const tmpDir = path.join(process.cwd(), "data", "tmp");
+  const tmpDir = path.join(process.env.DATA_DIR || path.join(process.cwd(), "data"), "tmp");
   fs.mkdirSync(tmpDir, { recursive: true });
   const tmpFile = path.join(tmpDir, `doc-${user.id}-${crypto.randomUUID()}${ext || ".jpg"}`);
 

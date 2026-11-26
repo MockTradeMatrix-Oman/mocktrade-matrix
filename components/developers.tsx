@@ -220,7 +220,7 @@ export function Developers() {
         <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-3 px-5 py-6 text-[10px] text-muted/60">
           <span>© {new Date().getFullYear()} MockTrade Matrix. A simulation — not investment advice.</span>
           <div className="flex items-center gap-3">
-            <Link href="/developers" className="transition hover:text-ink">Developers</Link>
+            <Link href="/legal#about" className="transition hover:text-ink">About</Link>
             <Link href="/legal" className="transition hover:text-ink">Legal</Link>
             <span>SDG 4 · SDG 8 · SDG 12</span>
           </div>

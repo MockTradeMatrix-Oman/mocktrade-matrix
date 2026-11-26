@@ -120,7 +120,7 @@ export function LoginForm() {
     e.preventDefault();
     setError("");
     setLoading(true);
-    const credentials = adminMode ? { email: "admin", password } : { email, password };
+    const credentials = { email: email.trim(), password };
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
@@ -162,19 +162,16 @@ export function LoginForm() {
             {error}
           </div>
         )}
-        {adminMode ? (
-          <div>
-            <label className="label">Admin ID</label>
-            <div className="flex items-center gap-2 rounded-lg border border-[rgba(139,123,255,.25)] bg-[rgba(139,123,255,.07)] px-3.5 py-2.5">
-              <ShieldCheck size={15} className="text-[#b3a8ff]" />
-              <span className="num text-[12.5px] font-semibold text-[#d8d2ff]">admin</span>
-              <span className="ml-auto text-[9px] uppercase tracking-[0.12em] text-[#b3a8ff]/70">console</span>
-            </div>
-          </div>
-        ) : (
-          <Field icon={<Mail size={15} />} label="Email" type="email" placeholder="you@example.com" value={email}
-            onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
-        )}
+        <Field
+          icon={<Mail size={15} />}
+          label={adminMode ? "Admin email" : "Email"}
+          type="email"
+          placeholder={adminMode ? "admin@example.com" : "you@example.com"}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          autoComplete={adminMode ? "username" : "email"}
+        />
         <div>
           <label className="label">Password</label>
           <div className="relative">

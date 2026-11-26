@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, BarChart3, BrainCircuit, Building2, Check,
-  Cpu, Crown, GraduationCap, Layers, LineChart, Lock, Mail, Menu, Rocket, Shield,
-  ShieldCheck, Sparkles, Target, TrendingDown, TrendingUp, Trophy, Users, Wallet, Workflow, X, Zap,
+  Cpu, Crown, GraduationCap, Highlighter, Layers, LineChart, Lock, Mail, Menu, Newspaper,
+  Rocket, Shield, ShieldCheck, Sparkles, Target, TrendingDown, TrendingUp, Trophy, Users,
+  Wallet, Workflow, X, Zap,
 } from "lucide-react";
 import { Wordmark } from "./logo";
 import { Sparkline } from "./charts";
@@ -13,7 +14,7 @@ import { Badge, cn } from "./ui";
 import { CLASS_META, MODES, fmtMoney, fmtPct, toLocal } from "@/lib/finance";
 import { institutionEmail } from "@/lib/contact";
 import {
-  FREE_FEATURES, INSTITUTION_FEATURES, PREMIUM_FEATURES, PREMIUM_MONTH_CREDITS, PREMIUM_SHIPPING,
+  FREE_FEATURES, INSTITUTION_FEATURES, PREMIUM_EXPERT_SESSION, PREMIUM_FEATURES, PREMIUM_MONTH_CREDITS,
 } from "@/lib/plans-copy";
 
 export type LandingAsset = {
@@ -100,6 +101,46 @@ function useNavScroll() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   return scrolled;
+}
+
+/** Reveal landing sections as they enter the viewport, with a reduced-motion fast path. */
+function useLandingReveal(root: React.RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const shell = root.current;
+    if (!shell) return;
+    const nodes = Array.from(shell.querySelectorAll<HTMLElement>("[data-reveal]"));
+    const revealAll = () => nodes.forEach((node) => node.classList.add("is-visible"));
+
+    if (
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+      typeof IntersectionObserver === "undefined"
+    ) {
+      revealAll();
+      return;
+    }
+
+    shell.classList.add("landing-reveal");
+    for (const node of nodes) {
+      const siblings = Array.from(node.parentElement?.children ?? []).filter((child) =>
+        child instanceof HTMLElement && child.hasAttribute("data-reveal")
+      );
+      const position = siblings.indexOf(node);
+      node.style.setProperty("--reveal-delay", `${Math.min(position, 5) * 70}ms`);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.1, rootMargin: "0px 0px -40px 0px" }
+    );
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [root]);
 }
 
 function LiveTape({ assets, region }: { assets: LandingAsset[]; region: string }) {
@@ -216,6 +257,61 @@ function TickerStrip({ assets, region }: { assets: LandingAsset[]; region: strin
   );
 }
 
+function PressPreview() {
+  return (
+    <section id="newsroom" className="relative z-10 mx-auto max-w-[1180px] px-5 py-20">
+      <div className="grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-center" data-reveal>
+        <div>
+          <div className="eyebrow">MockTradeMagazine</div>
+          <h2 className="mt-3 text-[30px] font-semibold leading-[1.12] tracking-[-0.03em] sm:text-[38px]">
+            Read the tape. Then read the story behind it.
+          </h2>
+          <p className="mt-4 max-w-md text-[13.5px] leading-relaxed text-muted">
+            A daily simulated edition turns engine signals into articles you can mark up: engine data,
+            the editor&apos;s reading, and caution. Practice telling them apart — no XP, no real money.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <Badge tone="cyan"><Newspaper size={10} /> Daily simulated edition</Badge>
+            <Badge tone="amber"><Highlighter size={10} /> Media literacy practice</Badge>
+          </div>
+          <Link href="/news" className="btn btn-ghost mt-6 btn-sm landing-cta">
+            Open the newsroom <ArrowUpRight size={13} className="cta-arrow" />
+          </Link>
+        </div>
+
+        <div className="press-stack px-3 py-5 sm:px-6" data-reveal>
+          <div className="press-sheet press-sheet-back paper" aria-hidden="true" />
+          <div className="press-sheet press-sheet-mid paper" aria-hidden="true" />
+          <div className="press-sheet press-sheet-front paper p-5 sm:p-6">
+            <div className="paper-topstrip -mx-5 -mt-5 mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[8px] sm:-mx-6">
+              <span>MockTradeMagazine</span>
+              <span>Simulated daily edition</span>
+            </div>
+            <div className="paper-kicker">Market desk</div>
+            <h3 className="paper-masthead-sm mt-1 text-[24px] leading-[1.08] sm:text-[28px]">
+              A quiet sort of risk in a loud tape.
+            </h3>
+            <div className="paper-byline mt-2">By the Market Desk · Zero real money</div>
+            <div className="paper-rule my-3" />
+            <p className="paper-body text-[11px] leading-[1.7]">
+              Volatility eased to 18.4 while sentiment held at +0.21. The editor&apos;s reading is softer
+              than the numbers — and the caution is to check what the engine did not print.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <span className="paper-chip">Engine data</span>
+              <span className="paper-chip">Editor&apos;s reading</span>
+              <span className="paper-chip">Caution</span>
+            </div>
+          </div>
+          <div className="press-tag chip chip-amber">
+            <Highlighter size={11} /> Signal or Noise?
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function Landing({
   assets,
   region = "IN",
@@ -234,12 +330,15 @@ export function Landing({
   ladder: LandingModule[];
 }) {
   const scrolled = useNavScroll();
+  const root = useRef<HTMLDivElement | null>(null);
+  useLandingReveal(root);
   const [open, setOpen] = useState(false);
   const top = assets.slice(0, 12);
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-bg">
+    <div ref={root} className="landing-shell relative min-h-screen overflow-x-hidden bg-bg">
       <div className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[560px]" style={{ background: "radial-gradient(60% 100% at 50% -20%, rgba(47,227,160,.13), transparent 70%)" }} />
+      <div className="hero-aurora" aria-hidden="true" />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[700px] grid-bg opacity-40" />
 
       {/* nav */}
@@ -250,9 +349,9 @@ export function Landing({
             {[
               ["Universe", "#universe"],
               ["Learner modes", "#modes"],
+              ["Newsroom", "#newsroom"],
               ["How it works", "#friction"],
               ["Pricing", "/pricing"],
-              ["Developers", "/developers"],
             ].map(([label, href]) => (
               <a key={label} href={href} className="rounded-lg px-3 py-2 text-[12.5px] font-medium text-muted transition hover:bg-white/[0.04] hover:text-ink">{label}</a>
             ))}
@@ -267,7 +366,7 @@ export function Landing({
         </div>
         {open && (
           <div className="animate-fade-in border-t border-white/[0.06] bg-[#080b12] px-5 py-3 lg:hidden">
-            {[["Universe", "#universe"], ["Learner modes", "#modes"], ["How it works", "#friction"], ["Pricing", "/pricing"], ["Developers", "/developers"]].map(([label, href]) => (
+            {[["Universe", "#universe"], ["Learner modes", "#modes"], ["Newsroom", "#newsroom"], ["How it works", "#friction"], ["Pricing", "/pricing"]].map(([label, href]) => (
               <a key={label} href={href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2.5 text-[13px] text-muted hover:bg-white/[0.04] hover:text-ink">{label}</a>
             ))}
             <Link href="/login" className="mt-1 block rounded-lg px-3 py-2.5 text-[13px] text-muted hover:bg-white/[0.04] hover:text-ink">Sign in</Link>
@@ -278,16 +377,19 @@ export function Landing({
       {/* hero */}
       <section className="relative z-10 mx-auto max-w-[1180px] px-5 pb-14 pt-[118px] sm:pt-[132px]">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.06fr_.94fr]">
-          <div className="min-w-0 animate-fade-up">
+          <div className="min-w-0" data-reveal>
             <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] py-1 pl-1 pr-3">
-              <span className="rounded-full bg-[rgba(47,227,160,.14)] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-[#5beeb9]">New</span>
+              <span className="flex items-center gap-1 rounded-full bg-[rgba(47,227,160,.14)] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-[#5beeb9]">
+                <span className="h-1 w-1 animate-pulse-soft rounded-full bg-current" /> New
+              </span>
               <span className="text-[10.5px] text-muted">Guardian-verified financial literacy · India &amp; US</span>
             </div>
 
             <h1 className="mt-5 text-[40px] font-semibold leading-[1.03] tracking-[-0.04em] sm:text-[54px] xl:text-[62px]">
               Learn to lose.<br />
-              <span className="relative inline-block text-[#2fe3a0] text-glow">
+              <span className="hero-title-accent relative inline-block text-[#2fe3a0] text-glow">
                 Before it costs anything.
+                <span className="hero-title-shine" aria-hidden="true" />
                 <svg className="absolute -bottom-1 left-0 w-full" height="8" viewBox="0 0 300 8" fill="none" preserveAspectRatio="none">
                   <path d="M1 5.5C60 2 120 2 180 4.5C230 6.5 270 6 299 3.5" stroke="#2fe3a0" strokeOpacity=".45" strokeWidth="2" strokeLinecap="round" />
                 </svg>
@@ -300,10 +402,10 @@ export function Landing({
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link href="/signup" className="btn btn-primary btn-lg">
-                Start free with 100 credits <ArrowRight size={16} />
+              <Link href="/signup" className="btn btn-primary btn-lg landing-cta">
+                Start free with 100 credits <ArrowRight size={16} className="cta-arrow" />
               </Link>
-              <Link href="/login" className="btn btn-ghost btn-lg">
+              <Link href="/login" className="btn btn-ghost btn-lg landing-cta">
                 <Sparkles size={15} className="text-[#ffd08d]" /> Sign in to your account
               </Link>
             </div>
@@ -315,7 +417,14 @@ export function Landing({
             </div>
           </div>
 
-          <div className="min-w-0 animate-fade-up" style={{ animationDelay: "120ms" }}>
+          <div className="hero-card min-w-0" data-reveal>
+            <div className="hero-orbit" aria-hidden="true">
+              <span className="orbit-ring orbit-ring-a" />
+              <span className="orbit-ring orbit-ring-b" />
+              <span className="orbit-dot orbit-dot-a"><Sparkles size={12} /></span>
+              <span className="orbit-dot orbit-dot-b"><Zap size={12} /></span>
+              <span className="orbit-dot orbit-dot-c"><ShieldCheck size={12} /></span>
+            </div>
             <LiveTape assets={assets} region={region} />
           </div>
         </div>
@@ -327,7 +436,7 @@ export function Landing({
             { value: `${modules}`, label: "learning modules", icon: GraduationCap },
             { value: accuracy > 0 ? `${accuracy.toFixed(1)}%` : "live", label: "AI forecast accuracy", icon: BrainCircuit },
           ].map((s) => (
-            <div key={s.label} className="card-soft flex items-center gap-3 p-3.5">
+            <div key={s.label} className="stat-card card-soft flex items-center gap-3 p-3.5" data-reveal>
               <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.07] bg-white/[0.03] text-[#5beeb9]"><s.icon size={15} /></span>
               <div>
                 <div className="num text-[19px] font-semibold leading-none">{s.value}</div>
@@ -338,12 +447,12 @@ export function Landing({
         </div>
       </section>
 
-      <div className="relative z-10"><TickerStrip assets={top} region={region} /></div>
+      <div className="ticker-strip relative z-10"><TickerStrip assets={top} region={region} /></div>
 
       {/* problem */}
       <section className="relative z-10 mx-auto max-w-[1180px] px-5 py-20">
         <div className="grid gap-10 lg:grid-cols-[.9fr_1.1fr]">
-          <div>
+          <div data-reveal>
             <div className="eyebrow">The problem</div>
             <h2 className="mt-3 text-[30px] font-semibold leading-[1.12] tracking-[-0.03em] sm:text-[38px]">
               Most people meet their first real drawdown with real money.
@@ -366,7 +475,7 @@ export function Landing({
               { icon: BrainCircuit, title: "AI is a black box", body: "Forecasts are sold with no public track record. Here accuracy is always on screen.", tone: "violet" },
               { icon: Users, title: "Minors are locked out", body: "No structured, guardian-approved path for learners under eighteen.", tone: "cyan" },
             ].map((c) => (
-              <div key={c.title} className="card card-hover p-4">
+              <div key={c.title} className="card card-hover p-4" data-reveal>
                 <span className={cn("flex h-9 w-9 items-center justify-center rounded-xl border",
                   c.tone === "red" ? "border-[rgba(255,93,122,.2)] bg-[rgba(255,93,122,.08)] text-[#ff8fa3]"
                     : c.tone === "amber" ? "border-[rgba(255,192,97,.2)] bg-[rgba(255,192,97,.08)] text-[#ffd08d]"
@@ -385,7 +494,7 @@ export function Landing({
       {/* universe */}
       <section id="universe" className="relative z-10 border-y border-white/[0.055] bg-[#070a10]/60">
         <div className="mx-auto max-w-[1180px] px-5 py-20">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-4" data-reveal>
             <div>
               <div className="eyebrow">The universe</div>
               <h2 className="mt-3 text-[30px] font-semibold tracking-[-0.03em] sm:text-[38px]">Five asset classes. One honest tape.</h2>
@@ -402,7 +511,7 @@ export function Landing({
               const meta = CLASS_META[c.id];
               const inClass = assets.filter((a) => a.class === c.id).slice(0, 4);
               return (
-                <div key={c.id} className={cn("card card-hover flex flex-col p-5", i === 0 && "xl:row-span-2")}>
+                <div key={c.id} className={cn("card card-hover flex flex-col p-5", i === 0 && "xl:row-span-2")} data-reveal>
                   <div className="flex items-center justify-between">
                     <span className={cn("flex h-9 w-9 items-center justify-center rounded-xl border text-[10px] font-bold",
                       c.id === "stock" ? "border-[rgba(47,227,160,.2)] bg-[rgba(47,227,160,.08)] text-[#5beeb9]"
@@ -447,7 +556,7 @@ export function Landing({
 
       {/* modes */}
       <section id="modes" className="relative z-10 mx-auto max-w-[1180px] px-5 py-20">
-        <div className="text-center">
+        <div className="text-center" data-reveal>
           <div className="eyebrow">Six ways in</div>
           <h2 className="mx-auto mt-3 max-w-2xl text-[30px] font-semibold leading-[1.12] tracking-[-0.03em] sm:text-[38px]">
             One platform, six learner modes.
@@ -464,7 +573,7 @@ export function Landing({
             const tones = ["emerald", "violet", "amber", "cyan", "emerald", "violet"];
             const Icon = icons[i];
             return (
-              <div key={m.id} className="card card-hover group p-5">
+              <div key={m.id} className="card card-hover group p-5" data-reveal>
                 <div className="flex items-center justify-between">
                   <span className={cn("flex h-10 w-10 items-center justify-center rounded-xl border",
                     tones[i] === "emerald" ? "border-[rgba(47,227,160,.2)] bg-[rgba(47,227,160,.08)] text-[#5beeb9]"
@@ -484,11 +593,13 @@ export function Landing({
         </div>
       </section>
 
+      <PressPreview />
+
       {/* progression */}
       <section className="relative z-10 border-y border-white/[0.055] bg-[#070a10]/60">
         <div className="mx-auto max-w-[1180px] px-5 py-20">
           <div className="grid gap-10 lg:grid-cols-[.92fr_1.08fr] lg:items-center">
-            <div>
+            <div data-reveal>
               <div className="eyebrow">Progression</div>
               <h2 className="mt-3 text-[30px] font-semibold leading-[1.12] tracking-[-0.03em] sm:text-[38px]">
                 Credits are earned, never bought.
@@ -508,7 +619,7 @@ export function Landing({
                   <div key={s.title} className="flex gap-3">
                     <div className="flex flex-col items-center">
                       <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-[#5beeb9]"><s.icon size={14} /></span>
-                      {i < 3 && <span className="mt-1 h-full w-px bg-white/[0.07]" />}
+                      {i < 3 && <span className="ladder-connector mt-1 h-full w-px bg-white/[0.07]" />}
                     </div>
                     <div className="pb-1">
                       <div className="text-[12.5px] font-semibold">{s.title}</div>
@@ -519,7 +630,7 @@ export function Landing({
               </div>
             </div>
 
-            <div className="card overflow-hidden">
+            <div className="card overflow-hidden" data-reveal>
               <div className="flex items-center justify-between border-b border-white/[0.06] p-4">
                 <div>
                   <div className="text-[12px] font-semibold">Learning ladder</div>
@@ -533,7 +644,7 @@ export function Landing({
                     const unlocked = i === 0;
                     return (
                       <div key={m.title} className={cn("flex items-center gap-3 rounded-xl border px-3 py-2.5",
-                        unlocked ? "border-[rgba(255,192,97,.22)] bg-[rgba(255,192,97,.05)]" : "border-transparent")}>
+                        unlocked ? "ladder-rung-active border-[rgba(255,192,97,.22)] bg-[rgba(255,192,97,.05)]" : "border-transparent")}>
                         <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[9px] font-bold",
                           unlocked ? "border-[rgba(255,192,97,.4)] bg-[rgba(255,192,97,.12)] text-[#ffd08d]"
                             : "border-white/[0.08] bg-[#0b0f17] text-muted/50")}>
@@ -557,7 +668,7 @@ export function Landing({
       {/* friction */}
       <section id="friction" className="relative z-10 mx-auto max-w-[1180px] px-5 py-20">
         <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-center">
-          <div className="order-2 lg:order-1">
+          <div className="order-2 lg:order-1" data-reveal>
             <div className="card overflow-hidden">
               <div className="border-b border-white/[0.06] p-4">
                 <div className="flex items-center justify-between">
@@ -576,7 +687,7 @@ export function Landing({
                   ["Notional", "₹1,14,982.40", "ink"],
                   ["Capital gains tax", "on sell only", "amber"],
                 ].map(([label, value, tone]) => (
-                  <div key={label as string} className="flex items-center justify-between px-4 py-2.5 text-[11px]">
+                  <div key={label as string} className="cost-row flex items-center justify-between px-4 py-2.5 text-[11px]">
                     <span className="text-muted">{label}</span>
                     <span className={cn("num font-semibold",
                       tone === "red" ? "text-[#ff8fa3]" : tone === "amber" ? "text-[#ffd08d]" : tone === "ink" ? "text-ink" : "text-muted")}>
@@ -592,7 +703,7 @@ export function Landing({
             </div>
           </div>
 
-          <div className="order-1 lg:order-2">
+          <div className="order-1 lg:order-2" data-reveal>
             <div className="eyebrow">Real friction</div>
             <h2 className="mt-3 text-[30px] font-semibold leading-[1.12] tracking-[-0.03em] sm:text-[38px]">
               The costs that decide whether you actually made money.
@@ -621,7 +732,7 @@ export function Landing({
         <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(60% 100% at 50% 0%, rgba(255,93,122,.1), transparent 70%)" }} />
         <div className="relative mx-auto max-w-[1180px] px-5 py-20">
           <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-center">
-            <div>
+            <div data-reveal>
               <div className="eyebrow !text-[#ff8fa3]/70">Recurring training</div>
               <h2 className="mt-3 text-[30px] font-semibold leading-[1.12] tracking-[-0.03em] sm:text-[38px]">
                 A forced 50% crash, whether you are ready or not.
@@ -647,15 +758,18 @@ export function Landing({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[rgba(255,93,122,.22)] bg-[rgba(255,93,122,.05)] p-5 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#ff8fa3]">
+            <div className="relative overflow-hidden rounded-2xl border border-[rgba(255,93,122,.22)] bg-[rgba(255,93,122,.05)] p-5 backdrop-blur-sm" data-reveal>
+              <svg className="crash-line pointer-events-none absolute inset-x-0 bottom-0 h-28 w-full opacity-30" viewBox="0 0 400 120" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 18 L48 24 L92 20 L128 34 L164 28 L200 58 L236 52 L272 82 L308 76 L344 104 L400 112" stroke="#ff7590" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <div className="relative z-10 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#ff8fa3]">
                 <span className="h-1.5 w-1.5 animate-pulse-soft rounded-full bg-[#ff5d7a]" /> crash drill · illustrative
               </div>
-              <div className="mt-4 flex items-end gap-3">
-                <div className="num text-[52px] font-semibold leading-none text-[#ff8fa3]">−50%</div>
+              <div className="relative z-10 mt-4 flex items-end gap-3">
+                <div className="crash-value num text-[52px] font-semibold leading-none text-[#ff8fa3]">−50%</div>
                 <div className="mb-1.5 text-[11px] font-semibold text-[#ffb3c0]">simulated drawdown</div>
               </div>
-              <div className="mt-5 space-y-2.5">
+              <div className="relative z-10 mt-5 space-y-2.5">
                 {[["RELIANCE", "₹2,861 → ₹1,430"], ["NVDA", "₹11,498 → ₹5,749"], ["BTC", "₹56,92,544 → ₹28,46,272"]].map(([s, p]) => (
                   <div key={s} className="flex items-center justify-between rounded-lg border border-white/[0.05] bg-black/25 px-3 py-2">
                     <span className="text-[10.5px] font-semibold text-[#d8c2c7]">{s}</span>
@@ -663,7 +777,7 @@ export function Landing({
                   </div>
                 ))}
               </div>
-              <div className="mt-4">
+              <div className="relative z-10 mt-4">
                 <div className="flex items-center justify-between text-[9.5px] text-[#a9909a]">
                   <span>Recovery window</span><span className="num">6:00</span>
                 </div>
@@ -679,7 +793,7 @@ export function Landing({
       {/* ai + rules */}
       <section className="relative z-10 mx-auto max-w-[1180px] px-5 py-20">
         <div className="grid gap-4 lg:grid-cols-2">
-          <div className="card p-6">
+          <div className="card p-6" data-reveal>
             <div className="flex items-center gap-2">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(139,123,255,.2)] bg-[rgba(139,123,255,.08)] text-[#b3a8ff]"><BrainCircuit size={16} /></span>
               <div>
@@ -716,7 +830,7 @@ export function Landing({
             </div>
           </div>
 
-          <div className="card relative overflow-hidden p-6">
+          <div className="card relative overflow-hidden p-6" data-reveal>
             <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full" style={{ background: "radial-gradient(circle, rgba(76,201,240,.12), transparent 65%)" }} />
             <div className="flex items-center gap-2">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(76,201,240,.2)] bg-[rgba(76,201,240,.08)] text-[#7fdcff]"><Workflow size={16} /></span>
@@ -736,7 +850,7 @@ export function Landing({
               <div className="pl-4"><span className="text-[#b3a8ff]">AND</span> <span className="text-[#7fdcff]">sma20</span> &gt; <span className="text-[#7fdcff]">sma50</span></div>
               <div className="pl-4"><span className="text-[#b3a8ff]">AND</span> <span className="text-[#7fdcff]">sentiment</span> &gt; <span className="text-[#ffd08d]">0.15</span></div>
               <div className="mt-1"><span className="text-[#b3a8ff]">THEN</span> BUY <span className="text-[#ffd08d]">10</span> NVDA</div>
-              <div><span className="text-[#b3a8ff]">STOP</span> at <span className="text-[#ff8fa3]">−3%</span></div>
+              <div><span className="text-[#b3a8ff]">STOP</span> at <span className="text-[#ff8fa3]">−3%</span><span className="rule-cursor" aria-hidden="true" /></div>
             </div>
           </div>
         </div>
@@ -745,7 +859,7 @@ export function Landing({
       {/* pricing */}
       <section id="pricing" className="relative z-10 border-y border-white/[0.055] bg-[#070a10]/60">
         <div className="mx-auto max-w-[1180px] px-5 py-20">
-          <div className="text-center">
+          <div className="text-center" data-reveal>
             <div className="eyebrow">Pricing</div>
             <h2 className="mt-3 text-[30px] font-semibold tracking-[-0.03em] sm:text-[38px]">Free to learn. Built to go deeper.</h2>
             <p className="mx-auto mt-3 max-w-xl text-[13px] leading-relaxed text-muted">
@@ -755,7 +869,7 @@ export function Landing({
           </div>
 
           <div className="mt-9 grid gap-4 lg:grid-cols-3">
-            <div className="card p-6">
+            <div className="card p-6" data-reveal>
               <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">Free</div>
               <div className="mt-3 flex items-end gap-1">
                 <span className="num text-[34px] font-semibold leading-none">₹0</span>
@@ -770,7 +884,7 @@ export function Landing({
               <Link href="/signup" className="btn btn-ghost mt-6 w-full">Create free account <ArrowRight size={13} /></Link>
             </div>
 
-            <div className="card relative overflow-hidden p-6 ring-1 ring-[rgba(47,227,160,.28)]">
+            <div className="premium-card card relative overflow-hidden p-6 ring-1 ring-[rgba(47,227,160,.28)]" data-reveal>
               <div className="pointer-events-none absolute -right-14 -top-14 h-40 w-40 rounded-full" style={{ background: "radial-gradient(circle, rgba(47,227,160,.16), transparent 65%)" }} />
               <div className="relative">
                 <div className="flex items-center justify-between">
@@ -787,15 +901,14 @@ export function Landing({
                     <li key={f} className="flex items-start gap-2 text-[11px] leading-relaxed text-[#b9c2d2]"><Check size={11} className="mt-0.5 shrink-0 text-[#5beeb9]" /> {f}</li>
                   ))}
                   <li className="flex items-start gap-2 text-[11px] leading-relaxed text-[#b9c2d2]">
-                    <Sparkles size={11} className="mt-0.5 shrink-0 text-[#ffd08d]" />
-                    <span>{PREMIUM_SHIPPING} <span className="ml-1 rounded bg-[rgba(255,192,97,.12)] px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-wide text-[#ffd08d]">Shipping next</span></span>
+                    <Check size={11} className="mt-0.5 shrink-0 text-[#5beeb9]" /> {PREMIUM_EXPERT_SESSION}
                   </li>
                 </ul>
                 <Link href="/pricing" className="btn btn-primary mt-6 w-full"><Crown size={14} /> Explore Premium</Link>
               </div>
             </div>
 
-            <div className="card p-6">
+            <div className="card p-6" data-reveal>
               <div className="flex items-center justify-between">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#b3a8ff]">Institution</div>
                 <Badge tone="violet"><Building2 size={9} /> Cohorts</Badge>
@@ -827,7 +940,7 @@ export function Landing({
 
       {/* comparison */}
       <section className="relative z-10 mx-auto max-w-[1180px] px-5 py-20">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-4" data-reveal>
           <div>
             <div className="eyebrow">Comparison</div>
             <h2 className="mt-3 text-[30px] font-semibold tracking-[-0.03em] sm:text-[38px]">Not another paper-trading toy.</h2>
@@ -835,7 +948,7 @@ export function Landing({
           <span className="text-[10.5px] text-muted">Feature parity across the category</span>
         </div>
 
-        <div className="card mt-7 overflow-hidden">
+        <div className="card mt-7 overflow-hidden" data-reveal>
           <div className="grid grid-cols-[1.6fr_repeat(3,1fr)] border-b border-white/[0.06] bg-white/[0.02] px-4 py-3 text-[9.5px] font-semibold uppercase tracking-[0.1em] text-muted">
             <span>Capability</span>
             <span className="text-center text-[#5beeb9]">MockTrade Matrix</span>
@@ -864,7 +977,7 @@ export function Landing({
               ["SDG 8", "Decent work & growth", "Better capital allocation starts with better habits."],
               ["SDG 12", "Responsible consumption", "Understanding friction before it consumes returns."],
             ].map(([tag, title, body]) => (
-              <div key={tag} className="card-soft p-4">
+              <div key={tag} className="card-soft p-4" data-reveal>
                 <div className="flex items-center gap-2">
                   <span className="rounded bg-[rgba(47,227,160,.1)] px-1.5 py-0.5 text-[9px] font-bold text-[#5beeb9]">{tag}</span>
                   <span className="text-[11px] font-semibold">{title}</span>
@@ -874,8 +987,11 @@ export function Landing({
             ))}
           </div>
 
-          <div className="card relative mt-6 overflow-hidden p-8 text-center sm:p-12">
+          <div className="card relative mt-6 overflow-hidden p-8 text-center sm:p-12" data-reveal>
             <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(50% 100% at 50% 0%, rgba(47,227,160,.12), transparent 70%)" }} />
+            <div className="cta-aurora pointer-events-none absolute inset-0" aria-hidden="true">
+              <span /><span /><span />
+            </div>
             <div className="relative">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[rgba(47,227,160,.22)] bg-[rgba(47,227,160,.08)]">
                 <ShieldCheck size={22} className="text-[#5beeb9]" />
@@ -888,8 +1004,8 @@ export function Landing({
                 no real capital, no pressure.
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <Link href="/signup" className="btn btn-primary btn-lg">Create free account <ArrowRight size={16} /></Link>
-                <Link href="/login" className="btn btn-ghost btn-lg">Sign in</Link>
+                <Link href="/signup" className="btn btn-primary btn-lg landing-cta">Create free account <ArrowRight size={16} className="cta-arrow" /></Link>
+                <Link href="/login" className="btn btn-ghost btn-lg landing-cta">Sign in</Link>
               </div>
             </div>
           </div>
@@ -912,7 +1028,7 @@ export function Landing({
             </div>
             {[
               ["Product", [["Markets", "/markets"], ["Trade terminal", "/trade"], ["Learning ladder", "/learn"], ["Portfolio", "/portfolio"]]],
-              ["Company", [["About", "/legal#about"], ["Roadmap", "/legal#roadmap"], ["Developers", "/developers"], ["Contact", "/legal#contact"]]],
+              ["Company", [["About", "/legal#about"], ["Roadmap", "/legal#roadmap"], ["Contact", "/legal#contact"]]],
               ["Legal", [["Simulation terms", "/legal#simulation-terms"], ["Privacy", "/legal#privacy"], ["Guardian policy", "/legal#guardian-policy"], ["Risk disclosure", "/legal#risk-disclosure"]]],
             ].map(([title, links]) => (
               <div key={title as string}>

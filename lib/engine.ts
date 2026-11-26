@@ -5,6 +5,8 @@ import { getPredictionStats, getPortfolio } from "./data";
 import { executeOrder, portfolioValueLocal, creditsForUser, notify } from "./trading";
 import { emit, emitToUser, emitToRoom, getIO } from "./realtime";
 import { sweepQuests } from "./quests";
+import { ensureDailyNews, getRegime, sectorDrift } from "./market-news";
+import type { RegimeView } from "./news-types";
 
 type Point = { t: number; p: number };
 type CrashPhase = "calm" | "warning" | "recovery";
@@ -19,6 +21,8 @@ type EngineState = {
   bots: Map<number, number>;
   crash: { phase: CrashPhase; next: number; endsAt: number; warned: boolean };
   ticks: number;
+  regimeDay: string;
+  regime: RegimeView;
 };
 
 const g = globalThis as any;
@@ -55,9 +59,22 @@ function getState(): EngineState {
       bots: new Map(),
       crash: { phase: "calm", next: 0, endsAt: 0, warned: false },
       ticks: 0,
+      regimeDay: "",
+      regime: getRegime(),
     } as EngineState;
   }
   return g.__mtm_engine;
+}
+
+/** Refreshes the day's market regime and its research feed at UTC midnight. */
+function currentRegime(state: EngineState) {
+  const day = new Date(now()).toISOString().slice(0, 10);
+  if (state.regimeDay !== day) {
+    state.regimeDay = day;
+    state.regime = getRegime();
+    try { ensureDailyNews(); } catch (e) { console.error("[engine] daily briefing", e); }
+  }
+  return state.regime;
 }
 
 function loadState() {
@@ -125,14 +142,18 @@ function tick() {
   const t = now();
   state.ticks++;
   const recovery = state.crash.phase === "recovery";
+  const regime = currentRegime(state);
   const updates: Array<{ s: string; p: number; pc: number; c: string; chg: number; sent: number }> = [];
 
   tx(() => {
     for (const a of state.assets.values()) {
       const rand = Math.random();
-      const vol = a.volatility * (recovery ? 0.9 : 0.18);
+      // Today's briefing nudges sector drift. The effect is deliberately mild:
+      // research should help, not turn the simulation into a slot machine.
+      const bias = sectorDrift(regime, a.sector);
+      const vol = a.volatility * (recovery ? 0.9 : 0.18) * (1 + Math.abs(bias) * 0.22);
       const revert = ((a.base_price - a.price) / a.base_price) * (recovery ? 0.05 : 0.0025);
-      const drift = recovery ? 0.0034 : a.sentiment * 0.00012;
+      const drift = recovery ? 0.0034 : a.sentiment * 0.00012 + bias * 0.00016;
       let shock = gauss() * vol + revert + drift;
       if (rand < 0.004) shock += (Math.random() < 0.5 ? 1 : -1) * (0.004 + Math.random() * 0.014);
       a.price = Math.max(0.005, a.price * (1 + shock));
@@ -608,6 +629,7 @@ export function startEngine() {
   if (state.started) return { started: true, assets: state.assets.size };
   state.started = true;
   loadState();
+  try { currentRegime(state); } catch (e) { console.error("[engine] daily briefing", e); }
   const io = getIO();
   if (io) registerSocket(io);
 
