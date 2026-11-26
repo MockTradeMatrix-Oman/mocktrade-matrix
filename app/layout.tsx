@@ -8,7 +8,7 @@ import { DEFAULT_LANG, LANG_STORAGE_KEY, dirFor, isLang } from "@/lib/i18n";
 export const metadata: Metadata = {
   title: "MockTrade Matrix — Learn to lose. Before it costs anything.",
   description:
-    "A guardian-verified, AI-powered financial literacy and algorithmic investment simulation ecosystem. Five asset classes, real trading friction, zero real risk.",
+    "A guardian-verified simulation for financial literacy and disciplined investing. Five asset classes, real trading friction, zero real risk.",
   applicationName: "MockTrade Matrix",
 };
 

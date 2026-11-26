@@ -315,7 +315,7 @@ export function HoldingsMini({ positions, cash, region }: { positions: Position[
 
 /* ------------------------------------------------------------------ */
 
-export function AiSignalCard({
+export function SignalCard({
   prediction,
   accuracy,
   recent,
@@ -351,8 +351,8 @@ export function AiSignalCard({
             <BrainCircuit size={14} />
           </div>
           <div>
-            <div className="text-[11.5px] font-semibold">AI trend signal</div>
-            <div className="text-[9px] uppercase tracking-[0.1em] text-muted">LSTM ensemble · 1D horizon</div>
+            <div className="text-[11.5px] font-semibold">Rule-based trend signal</div>
+            <div className="text-[9px] uppercase tracking-[0.1em] text-muted">SMA/RSI/SENTIMENT · 1D horizon</div>
           </div>
         </div>
         <Badge tone={accuracy > 0 ? "violet" : "neutral"}>{accuracy > 0 ? `${accuracy.toFixed(1)}% acc` : "building record"}</Badge>

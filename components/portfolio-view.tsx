@@ -389,7 +389,7 @@ export function PortfolioView({
         <Kpi label="Main cash" value={fmtMoney(portfolio.cash, region)} sub="Ready to deploy" icon={Wallet} tone="green" />
         <Kpi label="Fees paid" value={fmtMoney(portfolio.feesPaid, region)} sub="Brokerage on every fill" icon={Receipt} tone="amber" />
         <Kpi label="Tax paid" value={fmtMoney(portfolio.taxPaid, region)} sub="On realised gains" icon={Coins} tone="red" />
-        <Kpi label="AI accuracy" value={`${accuracy.toFixed(1)}%`} sub="Public forecast record" icon={Sparkles} tone="violet" />
+        <Kpi label="Signal accuracy" value={`${accuracy.toFixed(1)}%`} sub="Public forecast record" icon={Sparkles} tone="violet" />
       </div>
 
       {/* behavioural report */}

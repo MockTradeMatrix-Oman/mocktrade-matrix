@@ -5,7 +5,7 @@ This app is a **long-running Node 24 server**, not a set of static pages. It nee
 - a custom HTTP server (`server.mjs`) for Next.js **and Socket.IO** (`/api/socket`),
 - a **persistent disk** for the SQLite database (`/app/data/mocktrade.db`),
 - **one process / one replica** (SQLite has a single writer and the market engine must not run twice),
-- an **always-on** instance (the price engine, crash drills, news and AI loops are timers inside the process),
+- an **always-on** instance (the price engine, crash drills, news and signal loops are timers inside the process),
 - **HTTPS** in production (session cookies are `Secure`),
 - a writable child process for OCR (`tesseract.js` via `scripts/ocr.mjs`).
 

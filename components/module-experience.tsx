@@ -477,7 +477,7 @@ export function ModuleExperience({
               </div>
               <div>
                 <div className="num text-[15px] font-semibold">{accuracy.toFixed(1)}%</div>
-                <div className="text-[9px] uppercase tracking-[0.1em] text-muted">AI forecast accuracy</div>
+                <div className="text-[9px] uppercase tracking-[0.1em] text-muted">Signal accuracy</div>
               </div>
             </div>
             <p className="mt-2.5 text-[9.5px] leading-relaxed text-muted">

@@ -560,7 +560,7 @@ function registerSocket(io: any) {
         const startAt = now();
         const endAt = startAt + 90_000;
         const hostStart = portfolioValueLocal(userId);
-        const botNames = ["Nova (AI trader)", "Atlas (AI trader)", "Kestrel (AI trader)", "Vector (AI trader)"];
+        const botNames = ["Nova (sim trader)", "Atlas (sim trader)", "Kestrel (sim trader)", "Vector (sim trader)"];
         const bot = botNames[Math.floor(Math.random() * botNames.length)];
         const r = run(
           `INSERT INTO challenges (host_id,guest_id,guest_name,is_bot,status,start_at,end_at,host_start,guest_start,host_value,guest_value,created_at)

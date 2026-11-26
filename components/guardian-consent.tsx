@@ -187,7 +187,7 @@ export function GuardianConsent({
                 <Sparkles size={11} /> What they unlock
               </div>
               <ul className="mt-2 space-y-1.5 text-[10px] leading-relaxed text-[#c9bda6]">
-                {["Five simulated asset classes", "AI forecasts and market drills", "Quiz-gated learning ladder", "Virtual ₹1,00,000 starting capital"].map((x) => (
+                {["Five simulated asset classes", "Signals and market drills", "Quiz-gated learning ladder", "Virtual ₹1,00,000 starting capital"].map((x) => (
                   <li key={x} className="flex items-start gap-1.5">
                     <Check size={10} className="mt-0.5 shrink-0 text-[#5beeb9]" /> {x}
                   </li>

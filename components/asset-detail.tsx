@@ -361,8 +361,8 @@ export function AssetDetail({
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[rgba(139,123,255,.22)] bg-[rgba(139,123,255,.1)] text-[#b3a8ff]"><BrainCircuit size={13} /></span>
                 <div>
-                  <div className="text-[11.5px] font-semibold">AI trend signal</div>
-                  <div className="text-[9px] uppercase tracking-[0.1em] text-muted">LSTM ensemble · 1D</div>
+                  <div className="text-[11.5px] font-semibold">Rule-based trend signal</div>
+                  <div className="text-[9px] uppercase tracking-[0.1em] text-muted">SMA/RSI/SENTIMENT · 1D horizon</div>
                 </div>
               </div>
               <Badge tone="violet">{accuracy.toFixed(1)}% acc</Badge>

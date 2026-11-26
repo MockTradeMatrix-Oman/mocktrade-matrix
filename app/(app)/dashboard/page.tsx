@@ -19,7 +19,7 @@ import { Badge } from "@/components/ui";
 import { HiloCardView } from "@/components/hilo";
 import { DailyStrip } from "@/components/daily-strip";
 import {
-  ActivityFeed, AiSignalCard, CrashTrainingBanner, CreditsCard, HoldingsMini,
+  ActivityFeed, SignalCard, CrashTrainingBanner, CreditsCard, HoldingsMini,
   LadderPreview, LeaderboardCard, MarketPulse, PortfolioHero,
 } from "@/components/dashboard";
 
@@ -140,7 +140,7 @@ export default async function DashboardPage() {
       <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
         <MarketPulse meta={assets.map((a) => ({ symbol: a.symbol, name: a.name, class: a.class }))} region={user.region} />
         <HoldingsMini positions={portfolio.positions} cash={portfolio.cash} region={user.region} />
-        <AiSignalCard
+        <SignalCard
           prediction={prediction ? {
             symbol: prediction.symbol, name: prediction.name, direction: prediction.direction,
             confidence: prediction.confidence, target_price: prediction.target_price, start_price: prediction.start_price,

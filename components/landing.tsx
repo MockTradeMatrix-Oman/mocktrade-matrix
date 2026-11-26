@@ -86,7 +86,7 @@ const COMPARE = [
   ["Real trading friction", true, false, false],
   ["Guardian verification for minors", true, false, false],
   ["Forced 50% crash drill", true, false, false],
-  ["AI trend forecasts with public accuracy", true, false, false],
+  ["Rule-based trend signals with public accuracy", true, false, false],
   ["IF / ELSE rule builder", true, false, true],
   ["Institution classrooms & cohorts", true, false, true],
   ["Zero real capital at risk", true, true, true],
@@ -397,7 +397,7 @@ export function Landing({
             </h1>
 
             <p className="mt-5 max-w-[520px] text-[14px] leading-relaxed text-muted sm:text-[15px]">
-              A guardian-verified, AI-powered investment simulation. Five asset classes, real brokerage, real tax,
+              A guardian-verified investment simulation. Five asset classes, real brokerage, real tax,
               real slippage, and a forced 50% crash drill — all with zero real capital at risk.
             </p>
 
@@ -434,7 +434,7 @@ export function Landing({
             { value: `${assets.length}`, label: "live instruments", icon: LineChart },
             { value: "5", label: "asset classes", icon: Layers },
             { value: `${modules}`, label: "learning modules", icon: GraduationCap },
-            { value: accuracy > 0 ? `${accuracy.toFixed(1)}%` : "live", label: "AI forecast accuracy", icon: BrainCircuit },
+            { value: accuracy > 0 ? `${accuracy.toFixed(1)}%` : "live", label: "Signal accuracy", icon: BrainCircuit },
           ].map((s) => (
             <div key={s.label} className="stat-card card-soft flex items-center gap-3 p-3.5" data-reveal>
               <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.07] bg-white/[0.03] text-[#5beeb9]"><s.icon size={15} /></span>
@@ -472,7 +472,7 @@ export function Landing({
             {[
               { icon: TrendingDown, title: "Paper trading feels safe", body: "Static prices and no fees teach a version of investing that does not exist.", tone: "red" },
               { icon: Wallet, title: "Friction is invisible", body: "Brokerage, slippage and tax quietly turn a winning strategy into a losing one.", tone: "amber" },
-              { icon: BrainCircuit, title: "AI is a black box", body: "Forecasts are sold with no public track record. Here accuracy is always on screen.", tone: "violet" },
+              { icon: BrainCircuit, title: "Forecasts hide their record", body: "Forecasts are sold with no public track record. Here accuracy is always on screen.", tone: "violet" },
               { icon: Users, title: "Minors are locked out", body: "No structured, guardian-approved path for learners under eighteen.", tone: "cyan" },
             ].map((c) => (
               <div key={c.title} className="card card-hover p-4" data-reveal>
@@ -797,8 +797,8 @@ export function Landing({
             <div className="flex items-center gap-2">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(139,123,255,.2)] bg-[rgba(139,123,255,.08)] text-[#b3a8ff]"><BrainCircuit size={16} /></span>
               <div>
-                <div className="text-[13px] font-semibold">AI trend forecasts</div>
-                <div className="text-[9.5px] uppercase tracking-[0.12em] text-muted">LSTM ensemble · 1D horizon</div>
+                <div className="text-[13px] font-semibold">Rule-based trend signals</div>
+                <div className="text-[9.5px] uppercase tracking-[0.12em] text-muted">SMA/RSI/SENTIMENT · 1D horizon</div>
               </div>
               <Badge tone="violet" className="ml-auto">{accuracy > 0 ? `${accuracy.toFixed(1)}% accuracy` : "building record"}</Badge>
             </div>
@@ -1019,7 +1019,7 @@ export function Landing({
             <div>
               <Wordmark />
               <p className="mt-3 max-w-[260px] text-[11px] leading-relaxed text-muted">
-                A guardian-verified, AI-powered financial literacy and algorithmic investment simulation.
+                A guardian-verified simulation for financial literacy and disciplined investing.
                 Built for India and the United States.
               </p>
               <div className="mt-3 flex items-center gap-1.5 text-[9.5px] text-muted/60">
