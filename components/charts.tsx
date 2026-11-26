@@ -28,7 +28,7 @@ export function Sparkline({
 }) {
   const id = useId().replace(/[:]/g, "");
   const { path, area, color } = useMemo(() => {
-    if (!data || data.length < 2) return { path: "", area: "", color: "#2fe3a0" };
+    if (!data || data.length < 2) return { path: "", area: "", color: "#3ce0aa" };
     const min = Math.min(...data);
     const max = Math.max(...data);
     const span = max - min || 1;
@@ -43,7 +43,7 @@ export function Sparkline({
     }
     const a = `${d} L ${width} ${height} L 0 ${height} Z`;
     const up = data[data.length - 1] >= data[0];
-    const c = tone === "auto" ? (up ? "#2fe3a0" : "#ff5d7a") : tone === "green" ? "#2fe3a0" : tone === "red" ? "#ff5d7a" : tone === "violet" ? "#8b7bff" : "#4cc9f0";
+    const c = tone === "auto" ? (up ? "#3ce0aa" : "#ff7590") : tone === "green" ? "#3ce0aa" : tone === "red" ? "#ff7590" : tone === "violet" ? "#9b8cff" : "#6ad8f5";
     return { path: d, area: a, color: c };
   }, [data, width, height, tone]);
 
@@ -73,7 +73,7 @@ export function Sparkline({
 /* donut                                                            */
 /* ---------------------------------------------------------------- */
 
-export const PALETTE = ["#2fe3a0", "#8b7bff", "#4cc9f0", "#ffc061", "#ff5d7a", "#5b6a82"];
+export const PALETTE = ["#3ce0aa", "#9b8cff", "#6ad8f5", "#ffc061", "#ff7590", "#5b6a82"];
 
 export function Donut({
   data,
@@ -152,10 +152,10 @@ export function PriceChart({
   const [ready, setReady] = useState(false);
 
   const color = useMemo(() => {
-    if (tone === "green") return "#2fe3a0";
-    if (tone === "red") return "#ff5d7a";
-    if (data.length > 1 && data[data.length - 1].v >= data[0].v) return "#2fe3a0";
-    return "#ff5d7a";
+    if (tone === "green") return "#3ce0aa";
+    if (tone === "red") return "#ff7590";
+    if (data.length > 1 && data[data.length - 1].v >= data[0].v) return "#3ce0aa";
+    return "#ff7590";
   }, [tone, data]);
 
   useEffect(() => {
@@ -239,7 +239,7 @@ export function PriceChart({
         markers.map((m) => ({
           time: m.t as any,
           position: m.side === "BUY" ? "belowBar" : "aboveBar",
-          color: m.side === "BUY" ? "#2fe3a0" : "#ff5d7a",
+          color: m.side === "BUY" ? "#3ce0aa" : "#ff7590",
           shape: m.side === "BUY" ? "arrowUp" : "arrowDown",
           text: m.label,
         }))

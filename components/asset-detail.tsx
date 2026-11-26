@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft, ArrowUpRight, BrainCircuit, Building2, CandlestickChart, ChevronRight,
   Info, Layers, Minus, Newspaper, Plus, ShieldCheck, Sparkles, TrendingDown, TrendingUp, Zap,
@@ -115,17 +115,16 @@ export function AssetDetail({
     return () => { cancelled = true; };
   }, [range, asset.symbol, initialPoints]);
 
-  // live-update the last point on the 1D chart
-  const lastRef = useRef(priceLocal);
+  // Live-update the last candle in place. Moving its timestamp on every tick
+  // makes the whole x-axis jitter, so keep the original time and only change
+  // the price until the next history fetch supplies a fresh series.
   useEffect(() => {
     if (range !== "1D") return;
-    lastRef.current = priceLocal;
     setPoints((prev) => {
       if (!prev.length) return prev;
       const next = [...prev];
       const last = next[next.length - 1];
-      next[next.length - 1] = { t: Math.floor(Date.now() / 1000), v: priceLocal };
-      if (last.t === next[next.length - 1].t) next[next.length - 1] = { t: last.t + 1, v: priceLocal };
+      next[next.length - 1] = { t: last.t, v: priceLocal };
       return next;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -10,7 +10,7 @@ import { cn } from "./ui";
 import { useMarket } from "./socket";
 import { useLang } from "./language-provider";
 import { ArticleReader } from "./article-reader";
-import { timeAgo } from "@/lib/finance";
+import { RelativeTime } from "./relative-time";
 import { buildSignalSet } from "@/lib/media-literacy";
 import type { NewsFeed, NewsItem } from "@/lib/news-types";
 
@@ -43,10 +43,12 @@ export function NewsView({ feed, research, region }: { feed: NewsFeed; research:
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<NewsItem | null>(null);
   const [nowTs, setNowTs] = useState(() => Date.now());
+  const [mounted, setMounted] = useState(false);
   const [challengeRound, setChallengeRound] = useState(0);
   const [challengePick, setChallengePick] = useState<number | null>(null);
 
   useEffect(() => {
+    setMounted(true);
     const id = setInterval(() => setNowTs(Date.now()), 30_000);
     return () => clearInterval(id);
   }, []);
@@ -123,7 +125,7 @@ export function NewsView({ feed, research, region }: { feed: NewsFeed; research:
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 paper-byline">
               <span>{t("{day} · UTC", { day: feed.dayKey })}</span>
               <span>{t("Edition No. {n}", { n: editionNo })}</span>
-              <span>{t("Next briefing in {count}h", { count: hoursLeft })}</span>
+              <span>{mounted ? t("Next briefing in {count}h", { count: hoursLeft }) : "Next briefing in —"}</span>
             </div>
           </div>
 
@@ -140,7 +142,7 @@ export function NewsView({ feed, research, region }: { feed: NewsFeed; research:
                 <>
                   <h2 className="paper-headline mt-3 text-[27px] sm:text-[34px]">{lead.headline}</h2>
                   <div className="paper-byline mt-2">
-                    {t("By the Market Desk")} · {timeAgo(lead.created_at)} · {region}
+                    {t("By the Market Desk")} · <RelativeTime ts={lead.created_at} /> · {region}
                   </div>
                   <p className="paper-deck mt-3">{feed.regime.summary}</p>
                   <p className="paper-body mt-3">{lead.body}</p>
@@ -196,7 +198,7 @@ export function NewsView({ feed, research, region }: { feed: NewsFeed; research:
                 <p className="paper-body mt-2 text-[11px]">{t("Headlines appear here as the simulation publishes them.")}</p>
               )}
               <div className="paper-byline mt-4 text-[8px]">
-                {t("Market engine tick")} {new Date(lastTick || nowTs).toLocaleTimeString()}
+                {t("Market engine tick")} {mounted ? new Date(lastTick || nowTs).toLocaleTimeString() : "--:--"}
               </div>
             </aside>
           </div>
@@ -392,7 +394,7 @@ function PaperStory({
           </span>
         )}
         {item.sector && <span className="paper-chip">{item.sector}</span>}
-        <span className="paper-byline ml-auto text-[8px]">{timeAgo(item.created_at)}</span>
+        <span className="paper-byline ml-auto text-[8px]"><RelativeTime ts={item.created_at} /></span>
       </div>
       <h3 className="mt-2">{item.headline}</h3>
       <p className="paper-body mt-1.5 text-[11.5px]">{item.body}</p>

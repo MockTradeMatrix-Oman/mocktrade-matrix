@@ -12,7 +12,7 @@ import { ArticleReader } from "./article-reader";
 import { useLang } from "./language-provider";
 import { useToast } from "./toast";
 import { useMarket } from "./socket";
-import { timeAgo } from "@/lib/finance";
+import { RelativeTime } from "./relative-time";
 import type { NewsItem, RegimeView } from "@/lib/news-types";
 
 export type AssetSnapshot = {
@@ -199,7 +199,7 @@ export function AssetNews({
                 <div className="mt-5">
                   <span className="paper-kicker">{t("Lead story")}</span>
                   <h2 className="paper-headline mt-2 text-[21px] sm:text-[25px]">{briefing.headline}</h2>
-                  <div className="paper-byline mt-1">{t("By the Market Desk")} · {timeAgo(briefing.created_at)}</div>
+                  <div className="paper-byline mt-1">{t("By the Market Desk")} · <RelativeTime ts={briefing.created_at} /></div>
                   <p className="paper-body mt-2 text-[12px]">{briefing.body}</p>
                   <button onClick={() => setSelected(briefing)} className="paper-link mt-2 inline-flex items-center gap-1 text-[10px] font-semibold">
                     {t("Read full briefing")} <ArrowRight size={11} />
@@ -229,7 +229,7 @@ export function AssetNews({
                         {t(item.scope === "alert" ? "Research note" : item.scope === "sector" ? "Sector" : "Stock")}
                       </span>
                       {item.sector && <span className="paper-chip">{item.sector}</span>}
-                      <span className="paper-byline ml-auto text-[8px]">{timeAgo(item.created_at)}</span>
+                      <span className="paper-byline ml-auto text-[8px]"><RelativeTime ts={item.created_at} /></span>
                     </div>
                     <h3 className="mt-2 text-[15px]">{item.headline}</h3>
                     <p className="paper-body mt-1.5 text-[11px]">{item.body}</p>

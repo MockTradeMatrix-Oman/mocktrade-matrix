@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Highlighter, ShieldCheck, X } from "lucide-react";
 import { Modal, cn } from "./ui";
 import { useLang } from "./language-provider";
-import { timeAgo } from "@/lib/finance";
+import { RelativeTime } from "./relative-time";
 import { annotateCopy, type LiteracyKind } from "@/lib/media-literacy";
 import type { NewsItem } from "@/lib/news-types";
 
@@ -111,7 +111,7 @@ export function ArticleReader({
             >
               <Highlighter size={9} /> {markup ? t("Hide mark-up") : t("Mark-up mode")}
             </button>
-            <span className="ml-auto text-[10px] text-[#6b6252]">{timeAgo(item.created_at)}</span>
+            <span className="ml-auto text-[10px] text-[#6b6252]"><RelativeTime ts={item.created_at} /></span>
           </div>
 
           <h2 className="paper-headline mt-3 text-[26px] leading-[1.1] sm:text-[34px]">{item.headline}</h2>
