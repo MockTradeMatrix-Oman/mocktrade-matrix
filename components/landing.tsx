@@ -1045,8 +1045,9 @@ export function Landing({
           </div>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.05] pt-5 text-[10px] text-muted/60">
             <span>© {new Date().getFullYear()} MockTrade Matrix. A simulation — not investment advice.</span>
-            <span className="flex items-center gap-3">
+            <span className="flex flex-wrap items-center gap-3">
               <span>SDG 4</span><span>SDG 8</span><span>SDG 12</span>
+              <span className="text-muted">Developed by Pranav</span>
             </span>
           </div>
         </div>

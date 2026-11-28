@@ -556,10 +556,11 @@ export function Legal() {
       <footer className="relative z-10 border-t border-white/[0.055]">
         <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-3 px-5 py-6 text-[10px] text-muted/60">
           <span>© {new Date().getFullYear()} MockTrade Matrix. A simulation — not investment advice.</span>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Link href="/" className="transition hover:text-ink">Home</Link>
             <a href="#simulation-terms" className="transition hover:text-ink">Back to top</a>
             <span>SDG 4 · SDG 8 · SDG 12</span>
+            <span className="text-muted">Developed by Pranav</span>
           </div>
         </div>
       </footer>
